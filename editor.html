@@ -35,7 +35,7 @@
 .hit { cursor: pointer; }
 .hit:hover { outline: 2px solid rgba(47,91,234,.55); outline-offset: -2px; }
 .todo { outline: 2px dashed rgba(47,91,234,.7); outline-offset: -2px; }
-.on, .on:hover { outline: 3px solid #2F5BEA; outline-offset: -3px; }
+.on, .on:hover { outline: 1.5px solid #111111; outline-offset: -1.5px; }
 .spine { position: absolute; left: 575px; top: 0; width: 40px; height: 842px; z-index: 55; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.10) 48%, rgba(0,0,0,.14) 50%, rgba(0,0,0,.06) 52%, rgba(0,0,0,0)); }
 .strokes { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
 .pen { position: absolute; inset: 0; z-index: 70; cursor: crosshair; touch-action: none; display: none; }
@@ -90,32 +90,29 @@ textarea { font: 400 14px 'PT Mono', monospace; color: #111111; border: 1px soli
 .ed__panel p { margin: 0; }
 .ed__panel .hint { font-size: 13px; line-height: 1.5; color: #6B6B67; }
 .ed__panel .toast { font-size: 12px; line-height: 1.45; color: #8A4A12; }
-.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20,20,19,.38); }
-.modal__box { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; padding: 28px 28px 24px; background: #FFFFFF; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
-.modal__title { margin: 0 0 6px; font-weight: 600; font-size: 22px; letter-spacing: -0.03em; }
-.modal__x { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border: 0; background: transparent; cursor: pointer; font: 300 24px/32px Inter, sans-serif; color: #6B6B67; }
-.modal__x:hover { color: #111111; }
-.modal input { height: 44px; padding: 0 12px; border: 1px solid #D6D6D2; border-radius: 0; font: 400 15px Inter, sans-serif; color: #111111; }
-.modal input:focus { outline: none; border-color: #111111; }
-.modal__note { margin: 0; font-size: 12px; line-height: 1.45; color: #8A8A86; }
-.modal__acts { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; }
-.modal__acts .btn { min-height: 44px; }
-.modal__acts .btn:disabled { background: #BDBDB8; cursor: default; }
-.modal__acts .ghost { align-self: center; }
 .acts { display: flex; gap: 16px; flex-wrap: wrap; }
 .seg { display: flex; border: 1px solid #D6D6D2; }
 .seg__b { flex: 1; min-height: 34px; border: 0; border-right: 1px solid #D6D6D2; background: #FFFFFF; cursor: pointer; font-size: 13px; }
 .seg__b:last-child { border-right: 0; }
 .seg__b[aria-pressed="true"] { background: #111111; color: #FFFFFF; }
 .free { box-sizing: border-box; }
-.frame { box-sizing: border-box; border: 1.5px solid #FF2D8A; cursor: move; touch-action: none; }
+.frame { box-sizing: border-box; border: 1.5px solid #111111; box-shadow: 0 0 0 1px rgba(255,255,255,.85); cursor: move; touch-action: none; }
 .frame.is-edit { cursor: text; }
-.hdl { position: absolute; width: 11px; height: 11px; background: #FFFFFF; border: 1.5px solid #FF2D8A; box-sizing: border-box; touch-action: none; }
+.hdl { position: absolute; width: 11px; height: 11px; background: #FFFFFF; border: 1.5px solid #111111; box-sizing: border-box; touch-action: none; }
 .hdl--nw { left: -6px; top: -6px; cursor: nwse-resize; } .hdl--se { right: -6px; bottom: -6px; cursor: nwse-resize; }
 .hdl--ne { right: -6px; top: -6px; cursor: nesw-resize; } .hdl--sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
 .hdl--w { left: -6px; top: 50%; margin-top: -6px; cursor: ew-resize; } .hdl--e { right: -6px; top: 50%; margin-top: -6px; cursor: ew-resize; }
-.badge { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); background: #FF2D8A; color: #FFFFFF; font: 500 13px Inter, sans-serif; padding: 2px 6px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
-.edit { outline: none; white-space: pre-wrap; overflow-wrap: break-word; min-height: 1em; cursor: text; user-select: text; -webkit-user-select: text; }
+.badge { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); background: #111111; color: #FFFFFF; font: 500 13px Inter, sans-serif; padding: 2px 6px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.zbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; background: rgba(255,255,255,.95); box-shadow: 0 2px 12px rgba(0,0,0,.2); border-radius: 26px; }
+.zbar button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; font: 400 28px/42px Inter, sans-serif; color: #111111; }
+.zbar button:hover { background: #F1F1EE; }
+.zbar__crop { width: auto !important; padding: 0 14px !important; border-radius: 21px !important; font: 500 15px/42px 'IBM Plex Mono', monospace !important; text-transform: uppercase; }
+.zbar__crop[aria-pressed="true"] { background: #111111 !important; color: #FFFFFF; }
+.frame.is-crop { border-style: dashed; }
+.zbar span { min-width: 62px; text-align: center; font: 500 17px 'IBM Plex Mono', monospace; color: #4A4742; }
+.tgrip { position: absolute; z-index: 58; padding: 3px 10px; background: #111111; color: #FFFFFF; font: 500 15px Inter, sans-serif; border-radius: 4px; cursor: move; touch-action: none; user-select: none; white-space: nowrap; }
+.tpl-edit { overflow-wrap: anywhere; outline: none; user-select: text; -webkit-user-select: text; caret-color: #111111; }
+.edit { outline: none; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1em; cursor: text; user-select: text; -webkit-user-select: text; }
 .guide { background: #F24822; z-index: 59; pointer-events: none; }
 .safe { border: 0 dashed rgba(242,72,34,.5); z-index: 57; pointer-events: none; }
 .safe__label { z-index: 57; pointer-events: none; font: 500 10px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .03em; color: rgba(242,72,34,.75); background: rgba(255,255,255,.7); padding: 1px 4px; }
@@ -176,6 +173,7 @@ textarea { font: 400 14px 'PT Mono', monospace; color: #111111; border: 1px soli
         <div class="tabs" id="pageTabs" role="tablist" aria-label="Страница разворота"></div>
         <button type="button" class="btn btn--outline btn--block" id="clearBtn" style="min-height:40px;font-size:13px">Очистить страницу от шаблона</button>
         <a class="ghost" id="swapPage" hidden>заменить страницу</a>
+        <button type="button" class="ghost" id="showDecor" hidden></button>
       </div>
 
       <!-- выбранный элемент -->
@@ -190,19 +188,17 @@ textarea { font: 400 14px 'PT Mono', monospace; color: #111111; border: 1px soli
           <span class="btn btn--outline btn--block" style="min-height:40px;font-size:13px">Заменить фото</span>
         </label>
         <label for="zoom" class="mono" style="display:flex;justify-content:space-between;margin-top:4px"><span>Масштаб</span><span id="zoomVal">100%</span></label>
-        <input id="zoom" type="range" min="100" max="300" step="5" value="100" class="range">
-        <p class="hint">Перетащи фото внутри рамки, чтобы выбрать кадр. Рамка остаётся на месте, вёрстка не сломается.</p>
+        <input id="zoom" type="range" min="30" max="300" step="5" value="100" class="range">
         <button type="button" class="ghost" data-reset>вернуть как было</button>
         <span class="toast" id="saveWarn" hidden>Фото слишком тяжёлые для сохранения в браузере, правки пропадут после перезагрузки.</span>
       </div>
       <div class="grp" id="pText" hidden>
-        <label for="txt" class="mono">Текст</label>
-        <textarea id="txt" rows="6"></textarea>
+        <label for="tsize" class="mono" style="display:flex;justify-content:space-between"><span>Размер</span><span id="tsizeVal">100%</span></label>
+        <input id="tsize" type="range" min="30" max="300" step="5" value="100" class="range">
         <span class="mono">Цвет текста</span>
         <div class="swatches" role="radiogroup" aria-label="Цвет текста" id="txtSw"></div>
-        <p class="hint">Шрифт и размер задаёт шаблон, текст встанет ровно на своё место.</p>
         <p class="toast" id="txtFit" hidden></p>
-        <button type="button" class="ghost" data-reset>вернуть как было</button>
+        <button type="button" class="ghost" data-reset>вернуть шаблон текста</button>
       </div>
       <div class="grp" id="pDecor" hidden>
         <span class="mono">Цвет</span>
@@ -235,15 +231,6 @@ textarea { font: 400 14px 'PT Mono', monospace; color: #111111; border: 1px soli
       </div>
       </div>
 
-      <details class="acc" id="accTodo" open>
-        <summary>Что заполнить</summary>
-        <div class="acc__body">
-          <p class="hint" id="todoHint">Нажми на фото или текст на развороте и замени на своё. Пунктиром отмечено то, что ещё осталось из шаблона.</p>
-          <ul class="todo-list" id="todo"></ul>
-          <p class="hint" id="todoClear" hidden>Страница очищена от шаблона: добавь свой текст или фото.</p>
-          <button type="button" class="ghost" id="showDecor" hidden></button>
-        </div>
-      </details>
 
       <details class="acc" id="accAdd">
         <summary>Добавить своё</summary>
@@ -253,7 +240,6 @@ textarea { font: 400 14px 'PT Mono', monospace; color: #111111; border: 1px soli
             <button type="button" class="btn btn--outline" id="addImgBtn" style="flex:1;min-height:40px;font-size:13px">+ Фото</button>
           </div>
           <input type="file" accept="image/*" class="file" id="addImg" tabindex="-1" aria-hidden="true">
-          <p class="hint">Появится на выбранной странице, его можно двигать и менять размер.</p>
         </div>
       </details>
 
@@ -270,29 +256,12 @@ textarea { font: 400 14px 'PT Mono', monospace; color: #111111; border: 1px soli
             <button type="button" class="btn btn--outline" id="eraseBtn" aria-pressed="false" style="flex:1;min-height:40px;font-size:13px;padding:0 10px">Ластик</button>
           </div>
           <div class="swatches" role="radiogroup" aria-label="Цвет карандаша" id="inkSw"></div>
-          <p class="hint" id="penHint">Выбери цвет и рисуй прямо на развороте. Нажми «Рисую» ещё раз, чтобы снова двигать элементы.</p>
-          <p class="hint" id="eraseHint" hidden>Проведи по линии, и она сотрётся целиком. «Отменить» вернёт стёртое.</p>
           <button type="button" class="ghost" id="undo">отменить</button>
         </div>
       </details>
     </aside>
   </div>
 </div>
-<div class="modal" id="saveModal" hidden>
-  <form class="modal__box" id="saveForm" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
-    <button type="button" class="modal__x" id="saveClose" aria-label="Закрыть">×</button>
-    <h2 class="modal__title" id="saveTitle">Сохранить зин в шаблоны</h2>
-    <label for="saveName" class="mono">Название</label>
-    <input id="saveName" type="text" maxlength="60" placeholder="Например, «Наше лето»" autocomplete="off">
-    <p class="modal__note">Шаблон сохранится на странице шаблонов, в разделе «Мои шаблоны».</p>
-    <p class="modal__note" id="saveNote" hidden style="color:#8A4A12">Не получилось сохранить: в браузере не хватило места. Можно перейти к печати без сохранения.</p>
-    <div class="modal__acts">
-      <button type="submit" class="btn" id="saveOk" disabled>Сохранить и к печати</button>
-      <button type="button" class="ghost" id="saveSkip">не сохранять</button>
-    </div>
-  </form>
-</div>
-<script src="js/my.js"></script>
 <script src="js/tpl-loader.js"></script>
 <script src="js/zine.js"></script>
 <script src="js/editor.js"></script>

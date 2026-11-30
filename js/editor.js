@@ -11,11 +11,12 @@
   }
   state.textColors = state.textColors || {};
   state.free = state.free || {};
+  state.textPos = state.textPos || {};
   // Свои элементы страницы: очищена ли она от шаблона и что на неё добавлено
   function freeOf(pg) { return state.free[pg] || (state.free[pg] = { cleared: false, items: [] }); }
   function isClear(pg) { return !!(state.free[pg] && state.free[pg].cleared); }
   function uid() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  var ui = { sp: 0, page: 1, sel: null, pen: false, erase: false, ink: Z.INKS[0].c, editing: null };
+  var ui = { crop: null, sp: 0, page: 1, sel: null, pen: false, erase: false, ink: Z.INKS[0].c, editing: null };
   function defPage(sp) { return sp === 0 ? 1 : Z.SPREADS[sp][0]; }   // первый разворот: обложка, остальные: левая страница
   var $ = function (id) { return document.getElementById(id); };
   var fit = 1;
@@ -53,6 +54,16 @@
     if (k === 'free') return freeOf(ui.sel.page).items.find(function (x) { return x.id === ui.sel.id; });
     return P;
   }
+  // Курсор в текст шаблона: туда, куда нажали, иначе в конец
+  function focusTplText(pt) {
+    var ed = document.querySelector('.tpl-edit'); if (!ed) return;
+    ed.focus();
+    var r = null;
+    if (pt && document.caretRangeFromPoint) r = document.caretRangeFromPoint(pt.x, pt.y);
+    else if (pt && document.caretPositionFromPoint) { var cp = document.caretPositionFromPoint(pt.x, pt.y); if (cp) { r = document.createRange(); r.setStart(cp.offsetNode, cp.offset); } }
+    if (!r || !ed.contains(r.startContainer)) { r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); }
+    var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+  }
   function select(kind, id, page) {
     if (ui.editing && !(kind === 'free' && id === ui.editing)) ui.editing = null;
     ui.sel = kind ? { kind: kind, id: id, page: page } : null;
@@ -75,19 +86,54 @@
       bg.addEventListener('pointerdown', function () { if (!ui.pen) select('page', pg, pg); });
       root.appendChild(bg);
 
-      P.photos.forEach(function (ph) {
-        var st = state.photos[ph.id] || {}, b = Z.photoBox(ph, st), on = isSel('photo', ph.id);
-        var box = el('div', 'lay hit' + (on ? ' on' : (filledPhoto(ph.id) ? '' : ' todo')),
-          'left:' + (ox + ph.x) + 'px;top:' + ph.y + 'px;width:' + ph.w + 'px;height:' + ph.h + 'px;z-index:10;overflow:hidden;touch-action:' + (on ? 'none' : 'auto') + ';cursor:' + (on ? 'grab' : 'pointer') + (ph.rot ? ';transform:rotate(' + ph.rot + 'deg)' : ''));
+      P.photos.forEach(function (ph0) {
+        var st = state.photos[ph0.id] || {}, ph = Z.photoGeom(ph0, st), b = Z.photoBox(ph, Z.photoSt(ph0, st)), on = isSel('photo', ph0.id);
+        var crop = on && ui.crop === ph0.id;
+        var box = el('div', 'lay hit' + (on ? ' on' : (filledPhoto(ph0.id) ? '' : ' todo')),
+          'left:' + (ox + ph.x) + 'px;top:' + ph.y + 'px;width:' + ph.w + 'px;height:' + ph.h + 'px;z-index:10;overflow:hidden;touch-action:' + (on ? 'none' : 'auto') + ';cursor:' + (crop ? 'grab' : on ? 'move' : 'pointer') + (ph.rot ? ';transform:rotate(' + ph.rot + 'deg)' : ''));
         box.setAttribute('role', 'button'); box.setAttribute('aria-label', 'Фото, ' + pageName(pg));
-        var img = el('div', '', 'width:100%;height:100%;background:url(' + (st.src || ph.src) + ') no-repeat;background-size:' + b.bw.toFixed(1) + 'px ' + b.bh.toFixed(1) + 'px;background-position:' + b.x.toFixed(1) + 'px ' + b.y.toFixed(1) + 'px');
+        var img = el('div', '', 'width:100%;height:100%;background:url(' + (st.src || ph0.src) + ') no-repeat;background-size:' + b.bw.toFixed(1) + 'px ' + b.bh.toFixed(1) + 'px;background-position:' + b.x.toFixed(1) + 'px ' + b.y.toFixed(1) + 'px');
         box.appendChild(img);
         box.addEventListener('pointerdown', function (e) {
           if (ui.pen) return; e.stopPropagation();
-          if (!on) { select('photo', ph.id, pg); return; }
-          startDrag(e, ph, b);
+          if (!on) { ui.crop = null; select('photo', ph0.id, pg); return; }
+          if (crop) startDrag(e, ph, b); else startFrameMove(e, ph0);   // как в Фигме: тянуть, двигать рамку с фото
         });
+        box.addEventListener('dblclick', function () { ui.crop = ui.crop === ph0.id ? null : ph0.id; render(); });   // двойной клик, кадрировать
+        if (on) {
+          // колесо или щипок на тачпаде: масштаб фото внутри рамки
+          box.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            var cur = state.photos[ph.id] || {}, k = cur.k || 1;
+            setZoom(ph.id, k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)));
+          }, { passive: false });
+        }
         root.appendChild(box);
+        if (on) {
+          // рамка с ручками: углы меняют размер фото вместе с рамкой, пропорционально
+          var fr = el('div', 'lay frame' + (crop ? ' is-crop' : ''), 'left:' + (ox + ph.x) + 'px;top:' + ph.y + 'px;width:' + ph.w + 'px;height:' + ph.h + 'px;z-index:56;pointer-events:none' + (ph.rot ? ';transform:rotate(' + ph.rot + 'deg)' : ''));
+          ['nw', 'ne', 'sw', 'se'].forEach(function (hd) {
+            var h = el('div', 'hdl hdl--' + hd, 'pointer-events:auto');
+            h.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (crop) startZoomDrag(e, ph); else startFrameResize(e, ph0, hd); });
+            fr.appendChild(h);
+          });
+          var bd = el('div', 'badge'); bd.textContent = crop ? 'кадр · ' + Math.round((st.k || 1) * 100) + '%' : Math.round(ph.w) + ' × ' + Math.round(ph.h); fr.appendChild(bd);
+          var zb = el('div', 'zbar', 'pointer-events:auto');
+          [['−', 1 / 1.15], ['+', 1.15]].forEach(function (z) {
+            var bt = el('button'); bt.type = 'button'; bt.textContent = z[0]; bt.setAttribute('aria-label', z[0] === '+' ? 'Увеличить фото' : 'Уменьшить фото');
+            bt.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+            bt.addEventListener('click', function () { var k = (state.photos[ph.id] || {}).k || 1; setZoom(ph.id, k * z[1]); persist(); });
+            zb.appendChild(bt);
+          });
+          var zv = el('span'); zv.textContent = Math.round((st.k || 1) * 100) + '%'; zb.insertBefore(zv, zb.lastChild);
+          var cb = el('button', 'zbar__crop'); cb.type = 'button'; cb.textContent = crop ? 'готово' : 'кадр';
+          cb.setAttribute('aria-pressed', crop ? 'true' : 'false');
+          cb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+          cb.addEventListener('click', function () { ui.crop = crop ? null : ph0.id; render(); });
+          zb.appendChild(cb);
+          fr.appendChild(zb);
+          root.appendChild(fr);
+        }
       });
 
       P.decor.forEach(function (d) {
@@ -101,18 +147,57 @@
         root.appendChild(m);
       });
 
-      P.texts.forEach(function (t) {
-        var F = Z.FONTS[t.style], on = isSel('text', t.id);
+      P.texts.forEach(function (t0) {
+        var t = Z.textGeom(t0, state), F = Z.FONTS[t.style], on = isSel('text', t.id);
         var val = state.texts[t.id] !== undefined ? state.texts[t.id] : t.text;
         var tx = el('div', 'lay hit' + (on ? ' on' : (filledText(t) ? '' : ' todo')),
           'left:' + (ox + t.x) + 'px;top:' + t.y + 'px;width:' + t.w + 'px;z-index:30;padding:4px 6px;text-align:' + t.align + ';color:' + (state.textColors[t.id] || t.color) + ';white-space:pre;' + fontCss(F) + (t.rot ? 'transform-origin:0 0;transform:rotate(' + t.rot + 'deg);' : ''));
         // Те же строки и кегль, что уйдут в PDF
         var fit = Z.fitText(t, val);
         tx.style.fontSize = fit.size + 'px'; tx.style.lineHeight = fit.lh + 'px';
-        tx.textContent = fit.lines.join('\n');
-        tx.setAttribute('role', 'button'); tx.setAttribute('aria-label', 'Текст, ' + pageName(pg));
-        tx.addEventListener('pointerdown', function (e) { if (ui.pen) return; e.stopPropagation(); select('text', t.id, pg); });
+        if (on) {
+          // выбранный текст шаблона правится прямо на развороте
+          tx.classList.add('tpl-edit'); tx.style.whiteSpace = 'pre-wrap'; tx.style.cursor = 'text';
+          tx.contentEditable = 'plaintext-only'; if (tx.contentEditable !== 'plaintext-only') tx.contentEditable = 'true';
+          tx.spellcheck = false; tx.textContent = val;
+          tx.addEventListener('input', function () {
+            var v = tx.innerText.replace(/\n$/, '');
+            state.texts[t.id] = v; persist(); renderThumbsAndProgress();
+            var f = Z.fitText(t, v); tx.style.fontSize = f.size + 'px'; tx.style.lineHeight = f.lh + 'px';
+            textFitHint(t);
+          });
+          tx.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); tx.blur(); select(null); } e.stopPropagation(); });
+          tx.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        } else {
+          tx.textContent = fit.lines.join('\n');
+          tx.setAttribute('role', 'button');
+          tx.style.cursor = 'move';
+          // как в Фигме: потянул, и текст едет; просто нажал, и можно печатать
+          tx.addEventListener('pointerdown', function (e) {
+            if (ui.pen) return; e.stopPropagation(); e.preventDefault();
+            var pt = { x: e.clientX, y: e.clientY };
+            startTextMove(e, t, pg, function () { select('text', t.id, pg); focusTplText(pt); });
+          });
+        }
+        tx.setAttribute('aria-label', 'Текст, ' + pageName(pg));
         root.appendChild(tx);
+        if (on) {
+          // ручка, за которую выбранный текст можно передвинуть
+          var grip = el('div', 'tgrip', 'left:' + (ox + t.x) + 'px;top:' + (t.y - 30) + 'px');
+          grip.textContent = '✥ двигать'; grip.title = 'Потяни, чтобы передвинуть текст';
+          grip.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); startTextMove(e, t, pg, null); });
+          root.appendChild(grip);
+          // рамка с ручками: углы меняют размер текста, бока меняют ширину рамки
+          var th = tx.offsetHeight || (fit.lines.length * fit.lh + 8);
+          var tf = el('div', 'lay frame', 'left:' + (ox + t.x) + 'px;top:' + t.y + 'px;width:' + t.w + 'px;height:' + th + 'px;z-index:57;pointer-events:none' + (t.rot ? ';transform-origin:0 0;transform:rotate(' + t.rot + 'deg)' : ''));
+          ['nw', 'ne', 'sw', 'se', 'w', 'e'].forEach(function (hd) {
+            var h = el('div', 'hdl hdl--' + hd, 'pointer-events:auto');
+            h.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); startTextResize(e, t, hd, th); });
+            tf.appendChild(h);
+          });
+          var tb = el('div', 'badge'); tb.textContent = Math.round(fit.size) + ' px'; tf.appendChild(tb);
+          root.appendChild(tf);
+        }
       });
 
       // безопасная зона у края листа: ближе печать без полей может срезать
@@ -184,6 +269,115 @@
   }
 
   // Перетаскивание кадра внутри рамки
+  // Масштаб фото в рамке: от 30% до 300%
+  var zoomSave = null;
+  function setZoom(id, k) {
+    k = Math.max(0.3, Math.min(3, k));
+    var cur = state.photos[id] || {};
+    state.photos[id] = Object.assign({}, cur, { k: k });
+    renderSpread(); queueThumb(ui.sp);
+    $('zoom').value = Math.round(k * 100); $('zoomVal').textContent = Math.round(k * 100) + '%';
+    clearTimeout(zoomSave); zoomSave = setTimeout(persist, 300);
+  }
+  function startZoomDrag(e, ph) {
+    var c = $('layers').getBoundingClientRect(), side = Z.SPREADS[ui.sp].indexOf(Number(ui.sel.page));
+    var cx = c.left + (side * Z.PAGE_W + ph.x + ph.w / 2) * fit, cy = c.top + (ph.y + ph.h / 2) * fit;
+    var d0 = Math.max(10, Math.hypot(e.clientX - cx, e.clientY - cy)), k0 = (state.photos[ph.id] || {}).k || 1;
+    function mv(ev) { setZoom(ph.id, k0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0); }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); persist(); }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+  // Размер текста шаблона: углы масштабируют кегль и рамку вместе, бока меняют только ширину
+  function startTextResize(e, t, hd, h0) {
+    var d = { x: e.clientX, y: e.clientY }, west = hd.indexOf('w') >= 0, north = hd.indexOf('n') >= 0, corner = hd.length === 2;
+    var s0 = t.scale || 1, w0 = t.w, x0 = t.x, y0 = t.y;
+    function mv(ev) {
+      var dx = (ev.clientX - d.x) / fit, dy = (ev.clientY - d.y) / fit, p = {};
+      if (corner) {
+        var kx = (w0 + (west ? -dx : dx)) / w0, ky = (h0 + (north ? -dy : dy)) / h0;
+        var k = Math.max(0.3, Math.min(4, Math.abs(kx - 1) > Math.abs(ky - 1) ? kx : ky));
+        k = Math.max(0.3 / s0, Math.min(3 / s0, k));
+        p.s = Math.round(s0 * k * 100) / 100; p.w = Math.round(w0 * k);
+        p.x = Math.round(west ? x0 + w0 - p.w : x0); p.y = Math.round(north ? y0 + h0 - h0 * k : y0);
+      } else {
+        p.w = Math.max(40, Math.round(w0 + (west ? -dx : dx))); p.x = Math.round(west ? x0 + w0 - p.w : x0); p.y = y0;
+      }
+      // рамка текста не выходит за свою страницу
+      var maxR = Z.PAGE_W, minL = 0;
+      if (p.x < minL || p.x + p.w > maxR) {
+        var room = west ? (x0 + w0 - minL) : (maxR - x0), lim = Math.min(p.w, room);
+        if (corner) { p.s = Math.round(p.s * lim / p.w * 100) / 100; }
+        p.w = lim; p.x = west ? x0 + w0 - lim : x0;
+      }
+      state.textPos[t.id] = Object.assign({}, state.textPos[t.id] || {}, p);
+      renderSpread(); syncTextSize();
+    }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); persist(); renderThumbsAndProgress(); }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+  function syncTextSize() {
+    if (!ui.sel || ui.sel.kind !== 'text') return;
+    var s = Math.round(((state.textPos[ui.sel.id] || {}).s || 1) * 100);
+    $('tsize').value = s; $('tsizeVal').textContent = s + '%';
+  }
+  // Перемещение текста шаблона, с притяжением к центру страницы и к безопасной зоне
+  function startTextMove(e, t, pg, onClick) {
+    var d = { x: e.clientX, y: e.clientY, ix: t.x, iy: t.y }, moved = false;
+    var ox = Z.SPREADS[ui.sp].indexOf(Number(pg)) * Z.PAGE_W;
+    function mv(ev) {
+      var dx = (ev.clientX - d.x) / fit, dy = (ev.clientY - d.y) / fit;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return; moved = true;
+      var x = d.ix + dx, y = d.iy + dy, gl = [], tol = SNAP / fit, cx = Z.PAGE_W / 2;
+      if (!ev.altKey) {
+        if (Math.abs(x + t.w / 2 - cx) < tol) { x = cx - t.w / 2; gl.push('left:' + (ox + cx) + 'px;top:0;width:1px;height:' + Z.PAGE_H + 'px'); }
+        else if (Math.abs(x + 6 - Z.SAFE) < tol) { x = Z.SAFE - 6; gl.push('left:' + (ox + Z.SAFE) + 'px;top:0;width:1px;height:' + Z.PAGE_H + 'px'); }
+        else if (Math.abs(x + t.w - 6 - (Z.PAGE_W - Z.SAFE)) < tol) { x = Z.PAGE_W - Z.SAFE - t.w + 6; gl.push('left:' + (ox + Z.PAGE_W - Z.SAFE) + 'px;top:0;width:1px;height:' + Z.PAGE_H + 'px'); }
+      }
+      state.textPos[t.id] = Object.assign({}, state.textPos[t.id] || {}, { x: Math.round(x), y: Math.round(y) });
+      renderSpread(); guides(gl);
+    }
+    function up() {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); guides([]);
+      if (moved) persist(); else if (onClick) onClick();
+    }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+  // Рамка фото как в Фигме: двигается вместе с фото, по углам меняет размер пропорционально
+  function startFrameMove(e, ph0) {
+    var st0 = state.photos[ph0.id] || {}, g = Z.photoGeom(ph0, st0), d = { x: e.clientX, y: e.clientY }, moved = false;
+    var side = Z.SPREADS[ui.sp].indexOf(Number(ui.sel.page)), ox = side * Z.PAGE_W;
+    function mv(ev) {
+      var dx = (ev.clientX - d.x) / fit, dy = (ev.clientY - d.y) / fit;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 2) return; moved = true;
+      var x = g.x + dx, y = g.y + dy, gl = [], tol = SNAP / fit, cx = Z.PAGE_W / 2;
+      if (!ev.altKey) {
+        if (Math.abs(x + g.w / 2 - cx) < tol) { x = cx - g.w / 2; gl.push('left:' + (ox + cx) + 'px;top:0;width:1px;height:' + Z.PAGE_H + 'px'); }
+        else if (Math.abs(x - Z.SAFE) < tol) { x = Z.SAFE; gl.push('left:' + (ox + Z.SAFE) + 'px;top:0;width:1px;height:' + Z.PAGE_H + 'px'); }
+        else if (Math.abs(x + g.w - (Z.PAGE_W - Z.SAFE)) < tol) { x = Z.PAGE_W - Z.SAFE - g.w; gl.push('left:' + (ox + Z.PAGE_W - Z.SAFE) + 'px;top:0;width:1px;height:' + Z.PAGE_H + 'px'); }
+        if (Math.abs(y + g.h - (Z.PAGE_H - Z.SAFE)) < tol) { y = Z.PAGE_H - Z.SAFE - g.h; gl.push('left:' + ox + 'px;top:' + (Z.PAGE_H - Z.SAFE) + 'px;width:' + Z.PAGE_W + 'px;height:1px'); }
+      }
+      state.photos[ph0.id] = Object.assign({}, state.photos[ph0.id] || {}, { fx: Math.round(x), fy: Math.round(y), fw: g.w, fh: g.h });
+      renderSpread(); guides(gl);
+    }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); guides([]); if (moved) persist(); }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
+  function startFrameResize(e, ph0, hd) {
+    var st0 = state.photos[ph0.id] || {}, g = Z.photoGeom(ph0, st0), d = { x: e.clientX, y: e.clientY };
+    var west = hd.indexOf('w') >= 0, north = hd.indexOf('n') >= 0, ox0 = st0.ox || 0, oy0 = st0.oy || 0;
+    function mv(ev) {
+      var dx = (ev.clientX - d.x) / fit, dy = (ev.clientY - d.y) / fit;
+      var kx = (g.w + (west ? -dx : dx)) / g.w, ky = (g.h + (north ? -dy : dy)) / g.h;
+      var k = Math.max(40 / Math.min(g.w, g.h), Math.abs(kx - 1) > Math.abs(ky - 1) ? kx : ky);
+      var w = g.w * k, h = g.h * k;
+      state.photos[ph0.id] = Object.assign({}, state.photos[ph0.id] || {}, {
+        fw: Math.round(w), fh: Math.round(h), fx: Math.round(west ? g.x + g.w - w : g.x), fy: Math.round(north ? g.y + g.h - h : g.y),
+        ox: ox0 * k, oy: oy0 * k });
+      renderSpread();
+    }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); persist(); }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }
   function startDrag(e, ph, b) {
     var r = e.currentTarget.getBoundingClientRect();
     var d = { x: e.clientX, y: e.clientY, ox: b.ox, oy: b.oy, f: ph.w / r.width };
@@ -439,8 +633,7 @@
         var tc = state.textColors[sel.id] || it.color;
         fill('txtSw', swatch(Z.PAL, tc, function (c) { setTextColor(sel.id, c, true); })
           .concat([anyColor(tc, function (c) { setTextColor(sel.id, c, false); }, function (c) { setTextColor(sel.id, c, true); })]));
-        var ta = $('txt'); if (document.activeElement !== ta) ta.value = state.texts[sel.id] !== undefined ? state.texts[sel.id] : it.text;
-        textFitHint(it);
+        textFitHint(it); syncTextSize();
       } else if (sel.kind === 'free' && it.type === 'text') {
         $('pFreeText').hidden = false;
         var fa = $('ftxt'); if (document.activeElement !== fa) fa.value = it.text;
@@ -466,13 +659,7 @@
       }
     }
 
-    // ---- что заполнить (по выбранной странице)
-    var ul = $('todo'); ul.innerHTML = '';
-    if (!clear) {
-      D.pages[pg].photos.forEach(function (ph) { addTodo(ul, 'Фото', filledPhoto(ph.id), function () { select('photo', ph.id, pg); }); });
-      D.pages[pg].texts.forEach(function (t) { addTodo(ul, 'Текст', filledText(t), function () { select('text', t.id, pg); }); });
-    }
-    $('todoClear').hidden = !clear; $('todoHint').hidden = clear;
+    // ---- скрытые детали страницы можно вернуть
     var nHid = 0;
     if (!clear) D.pages[pg].decor.forEach(function (d) { if ((state.decor[d.id] || {}).hidden) nHid++; });
     $('showDecor').hidden = !nHid; $('showDecor').textContent = 'Вернуть скрытые детали (' + nHid + ')';
@@ -488,7 +675,7 @@
     $('eraseBtn').setAttribute('aria-pressed', ui.erase ? 'true' : 'false');
     $('pen').classList.toggle('is-on', ui.pen);
     $('pen').classList.toggle('is-erase', ui.erase);
-    $('eraseHint').hidden = !ui.erase; $('penHint').hidden = !drawing;
+
     var inks = [], seen = {};
     Z.INKS.concat(Z.PAL).forEach(function (c) { var k = c.c.toUpperCase(); if (!seen[k]) { seen[k] = 1; inks.push(c); } });
     function pickInk(c, done) { ui.ink = c; ui.pen = true; ui.erase = false; ui.sel = null; ui.editing = null; if (done) render(); else { $('pen').classList.add('is-on'); } }
@@ -530,7 +717,6 @@
     $('txtFit').hidden = !(f.small || f.cut);
     $('txtFit').textContent = f.cut ? 'Текст не помещается в это место, конец обрезан. Сократи его или очисти страницу и добавь свой текст.' : 'Текст длиннее, чем в шаблоне, поэтому он стал мельче, чтобы поместиться.';
   }
-  $('txt').addEventListener('input', function (e) { if (!ui.sel) return; state.texts[ui.sel.id] = e.target.value; persist(); renderSpread(); renderThumbsAndProgress(); var it = item(); if (it) textFitHint(it); });
   $('hideDecor').addEventListener('click', function () { if (!ui.sel) return; var cur = state.decor[ui.sel.id] || {}; state.decor[ui.sel.id] = Object.assign({}, cur, { hidden: true }); ui.sel = null; persist(); render(); });
   $('showDecor').addEventListener('click', function () {
     Z.SPREADS[ui.sp].forEach(function (pg) { D.pages[pg].decor.forEach(function (d) { if (state.decor[d.id]) delete state.decor[d.id].hidden; }); });
@@ -540,7 +726,7 @@
     b.addEventListener('click', function () {
       if (!ui.sel) return;
       if (ui.sel.kind === 'photo') delete state.photos[ui.sel.id];
-      if (ui.sel.kind === 'text') { delete state.texts[ui.sel.id]; delete state.textColors[ui.sel.id]; $('txt').value = item().text; }
+      if (ui.sel.kind === 'text') { delete state.texts[ui.sel.id]; delete state.textColors[ui.sel.id]; delete state.textPos[ui.sel.id]; }
       persist(); render();
     });
   });
@@ -554,6 +740,15 @@
   $('selClose').addEventListener('click', function () { select(null); });
   $('addTextBtn').addEventListener('click', function () { addText(ui.page); });
   $('addImgBtn').addEventListener('click', function () { addTo = ui.page; $('addImg').click(); });
+
+  $('tsize').addEventListener('input', function (e) {
+    if (!ui.sel || ui.sel.kind !== 'text') return;
+    var id = ui.sel.id, cur = state.textPos[id] || {}, it = item(), tg = Z.textGeom(it, state);
+    var s0 = cur.s || 1, s = Number(e.target.value) / 100;
+    state.textPos[id] = Object.assign({}, cur, { s: s, w: Math.round(tg.w * s / s0) });
+    $('tsizeVal').textContent = e.target.value + '%'; renderSpread(); queueThumb(ui.sp);
+  });
+  $('tsize').addEventListener('change', persist);
 
   // ---------- свои элементы: панель ----------
   function curFree() { return ui.sel && ui.sel.kind === 'free' ? item() : null; }
@@ -602,45 +797,6 @@
   if (window.ResizeObserver) new ResizeObserver(layout).observe($('stage')); else window.addEventListener('resize', layout);
 
   function render() { renderThumbsAndProgress(); renderSpread(); renderPanel(); }
-  // Открыли сохранённый шаблон начисто: берём его правки как стартовые
-  if (window.ZINK_FROM && window.ZINK_MY) {
-    ZINK_MY.get(window.ZINK_FROM).then(function (rec) {
-      if (!rec || !rec.state) return;
-      state = JSON.parse(JSON.stringify(rec.state));
-      ['photos', 'texts', 'decor', 'bgs', 'strokes', 'textColors', 'free'].forEach(function (k) { state[k] = state[k] || {}; });
-      Z.save(state); render(); [0, 1, 2, 3].forEach(queueThumb);
-    });
-  }
-
-  // ---------- «Сохранить зин в шаблоны» перед печатью ----------
-  var modal = $('saveModal'), nameIn = $('saveName'), okBtn = $('saveOk');
-  function openSave(e) {
-    e.preventDefault();
-    nameIn.value = CUR.name || ''; okBtn.disabled = !nameIn.value.trim();
-    modal.hidden = false; setTimeout(function () { nameIn.focus(); nameIn.select(); }, 0);
-  }
-  function closeSave() { modal.hidden = true; }
-  $('toPrint').addEventListener('click', openSave);
-  nameIn.addEventListener('input', function () { okBtn.disabled = !nameIn.value.trim(); });
-  $('saveClose').addEventListener('click', closeSave);
-  $('saveSkip').addEventListener('click', function () { location.href = 'print.html'; });
-  modal.addEventListener('pointerdown', function (e) { if (e.target === modal) closeSave(); });
-  modal.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeSave(); } });
-  $('saveForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = nameIn.value.trim(); if (!name) return;
-    okBtn.disabled = true; okBtn.textContent = 'Сохраняю…';
-    var c = document.createElement('canvas'); c.width = 700; c.height = Math.round(700 * Z.PAGE_H / (Z.PAGE_W * 2));
-    Z.renderSpread(c, 0, state).then(function () {
-      var id = 'm' + Date.now().toString(36);
-      var meta = { id: id, name: name, t: Z.T, comp: Z.T === 'c' ? (D.comp || null) : null, created: Date.now() };
-      return ZINK_MY.add(meta, { id: id, state: JSON.parse(JSON.stringify(state)), thumb: c.toDataURL('image/jpeg', 0.84) });
-    }).then(function () { location.href = 'print.html'; }, function () {
-      okBtn.disabled = false; okBtn.textContent = 'Сохранить и к печати';
-      $('saveNote').hidden = false;
-    });
-  });
-
   layout(); render();
   [0, 1, 2, 3].forEach(queueThumb);
   if (document.fonts) document.fonts.ready.then(renderSpread);

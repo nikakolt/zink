@@ -46,13 +46,33 @@
     return { total: total, done: done, left: left };
   }
 
+  // Текст шаблона можно передвинуть: своё место хранится в state.textPos
+  function textGeom(t, state) {
+    var p = ((state && state.textPos) || {})[t.id]; if (!p) return t;
+    var c = {}; for (var k in t) c[k] = t[k];
+    if (p.x != null) { c.x = p.x; c.y = p.y; }
+    if (p.w != null) c.w = p.w;
+    if (p.s != null) c.scale = p.s;   // свой размер текста: множитель к кеглю шаблона
+    return c;
+  }
+  // Рамка фото: шаблонная или своя (передвинули / изменили размер в редакторе)
+  function photoGeom(ph, st) {
+    st = st || {};
+    return { id: ph.id, rot: ph.rot, x: st.fx != null ? st.fx : ph.x, y: st.fy != null ? st.fy : ph.y,
+             w: st.fw != null ? st.fw : ph.w, h: st.fh != null ? st.fh : ph.h };
+  }
+  // фото шаблона хранит пропорции исходной рамки, своё фото, свои
+  function photoSt(ph, st) { return Object.assign({ iw: ph.w, ih: ph.h }, st || {}); }
+
   // Геометрия фото внутри рамки: «cover» + масштаб + сдвиг, сдвиг не даёт открыть пустые края
   function photoBox(ph, st) {
     st = st || {};
     var iw = st.iw || ph.w, ih = st.ih || ph.h, k = st.k || 1;
     var cs = Math.max(ph.w / iw, ph.h / ih) * k;
     var bw = iw * cs, bh = ih * cs, mx = (bw - ph.w) / 2, my = (bh - ph.h) / 2;
-    var ox = Math.max(-mx, Math.min(mx, st.ox || 0)), oy = Math.max(-my, Math.min(my, st.oy || 0));
+    // фото крупнее рамки: двигается, не открывая пустых краёв; мельче рамки: двигается внутри неё
+    var lx = Math.abs(mx), ly = Math.abs(my);
+    var ox = Math.max(-lx, Math.min(lx, st.ox || 0)), oy = Math.max(-ly, Math.min(ly, st.oy || 0));
     return { bw: bw, bh: bh, x: (ph.w - bw) / 2 + ox, y: (ph.h - bh) / 2 + oy, ox: ox, oy: oy };
   }
 
@@ -98,7 +118,14 @@
       var words = para.split(' '), cur = '';
       words.forEach(function (w) {
         var t = cur ? cur + ' ' + w : w;
-        if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = w; }
+        if (ctx.measureText(t).width <= maxW) { cur = t; return; }
+        if (cur) { out.push(cur); cur = ''; }
+        // слово длиннее рамки: переносим по буквам, чтобы не вылезало за край
+        while (ctx.measureText(w).width > maxW && w.length > 1) {
+          var n = w.length - 1; while (n > 1 && ctx.measureText(w.slice(0, n)).width > maxW) n--;
+          out.push(w.slice(0, n)); w = w.slice(n);
+        }
+        cur = w;
       });
       out.push(cur);
     });
@@ -113,9 +140,11 @@
     if ('letterSpacing' in ctx) ctx.letterSpacing = (F.ls * size) + 'px';
   }
   function fitText(t, val) {
-    var key = t.id + '\u0001' + val;
+    var sk = t.scale || 1, key = t.id + '\u0001' + val + '\u0001' + sk + '\u0001' + t.w;
     if (fitCache[key]) return fitCache[key];
-    var F = FONTS[t.style], maxW = t.w - 12;
+    var F0 = FONTS[t.style], F = {}, maxW = t.w - 12;
+    for (var fk in F0) F[fk] = F0[fk];
+    F.size = F0.size * sk; F.lh = F0.lh * sk; if (F0.bl) F.bl = F0.bl * sk;
     if (!fitCtx) fitCtx = document.createElement('canvas').getContext('2d');
     var ctx = fitCtx;
     setFont(ctx, F, F.size);
@@ -124,11 +153,11 @@
     for (var s = 1; s >= 0.4 - 1e-9; s -= 0.02) {
       var size = F.size * s;
       setFont(ctx, F, size);
-      var ls = lines(ctx, val, maxW, F.wrap);
+      var ls = lines(ctx, val, maxW, true);   // свой текст всегда переносится по ширине рамки
       var wide = ls.some(function (ln) { return ctx.measureText(ln).width > maxW + 0.5; });
       // сколько строк влезает по высоте при этом кегле (мелкий кегль: больше строк в том же месте)
       var cap = Math.max(budget, Math.floor(budget / s + 1e-6));
-      res = { size: size, lh: F.lh * s, lines: ls, small: s < 0.999 };
+      res = { size: size, lh: F.lh * s, lines: ls, small: s < 0.95 };
       if (ls.length <= cap && !wide) break;
     }
     // Совсем не влезает: лишнее обрезается, чтобы текст не уезжал за своё место
@@ -196,8 +225,8 @@
       var n = 0;
       ctx.fillStyle = state.bgs[pg] || (clear ? '#FFFFFF' : P.bg); ctx.fillRect(0, 0, PAGE_W, PAGE_H);
       if (useBgImg) ctx.drawImage(imgs[bgAt], 0, 0, PAGE_W, PAGE_H);   // фон-бумага шаблона
-      photos.forEach(function (ph) {
-        var img = imgs[n++], st = state.photos[ph.id] || {}, b = photoBox(ph, st);
+      photos.forEach(function (ph0) {
+        var img = imgs[n++], st = state.photos[ph0.id] || {}, ph = photoGeom(ph0, st), b = photoBox(ph, photoSt(ph0, st));
         ctx.save();
         if (ph.rot) { var cx = ph.x + ph.w / 2, cy = ph.y + ph.h / 2; ctx.translate(cx, cy); ctx.rotate(ph.rot * Math.PI / 180); ctx.translate(-cx, -cy); }
         ctx.beginPath(); ctx.rect(ph.x, ph.y, ph.w, ph.h); ctx.clip();
@@ -211,7 +240,8 @@
         x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
         ctx.drawImage(c, d.x, d.y, d.w, d.h);
       });
-      texts.forEach(function (t) {
+      texts.forEach(function (t0) {
+        var t = textGeom(t0, state);
         var F = FONTS[t.style], val = state.texts[t.id] !== undefined ? state.texts[t.id] : t.text;
         ctx.save();
         if (t.rot) { ctx.translate(t.x, t.y); ctx.rotate(t.rot * Math.PI / 180); ctx.translate(-t.x, -t.y); }
@@ -327,6 +357,6 @@
   window.ZINK = {
     DATA: DATA, T: T, SHEET_EDGES: SHEET_EDGES, SAFE: SAFE, CUR: window.ZINK_CUR || { t: T, key: KEY }, emptyState: emptyState, SPREADS: SPREADS, PAGE_W: PAGE_W, PAGE_H: PAGE_H, PAL: PAL, INKS: INKS, FONTS: FONTS,
     load: load, save: save, reset: reset, progress: progress, photoBox: photoBox,
-    pencilSvg: pencilSvg, renderSheet: renderSheet, renderSpread: renderSpread, renderPage: renderPage, freeLayout: freeLayout, FREE_FONTS: FREE_FONTS, fitText: fitText, pdfFromJpeg: pdfFromJpeg, fontsReady: fontsReady
+    pencilSvg: pencilSvg, renderSheet: renderSheet, renderSpread: renderSpread, renderPage: renderPage, textGeom: textGeom, photoGeom: photoGeom, photoSt: photoSt, freeLayout: freeLayout, FREE_FONTS: FREE_FONTS, fitText: fitText, pdfFromJpeg: pdfFromJpeg, fontsReady: fontsReady
   };
 })();

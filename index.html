@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZINK</title>
 <meta name="description" content="Кривенько, значит искренне">
 <meta property="og:title" content="ZINK">
@@ -23,9 +23,10 @@
 .home__main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 38%) 1fr; align-items: center; }
 
 /* Левый блок: как был */
-.hero { display: flex; flex-direction: column; gap: 28px; padding-left: max(56px, 11vw); margin-top: -6vh; animation: zkin 1s cubic-bezier(.2,.7,.2,1) both; }
-.hero__title { margin: 0; font-family: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace; font-weight: 400; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; text-shadow: 0 0 .6px rgba(20,20,19,.55); color: #141413; }
-.hero__btn { align-self: flex-start; height: 50px; min-height: 50px; padding: 0 24px; background: #141413; color: #F4F2EC; font-size: 17px; letter-spacing: -.01em; }
+.hero { display: flex; flex-direction: column; gap: 0; padding-left: max(56px, 11vw); margin-top: -6vh; animation: zkin 1s cubic-bezier(.2,.7,.2,1) both; }
+.hero__title { margin: 0; font-family: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace; font-weight: 400; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; word-spacing: -0.3em; text-shadow: 0 0 .6px rgba(20,20,19,.55); color: #141413; }
+.hero__sub { margin: 20px 0 32px; max-width: 340px; font: 400 15px/1.55 Inter, system-ui, sans-serif; color: #6B6B67; text-wrap: pretty; }
+.hero__btn { align-self: flex-start; height: 48px; min-height: 48px; padding: 0 22px; background: #141413; color: #F4F2EC; font-size: 15px; letter-spacing: -.005em; }
 
 /* 3D-зин */
 .scene { position: relative; width: 100%; height: 100%; perspective: 2000px; perspective-origin: 50% 35%; }
@@ -47,15 +48,22 @@
 .edge { position: absolute; top: 0; height: 100%; width: 3px; background: linear-gradient(90deg, #E9E7E2, #D8D5CF); }
 .floor { position: absolute; left: 50%; top: 47%; visibility: hidden; border-radius: 50%; background: radial-gradient(closest-side, rgba(40,36,30,.30), rgba(40,36,30,0)); pointer-events: none; }
 
+@keyframes zfade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes zkin { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
+.mbtn { display: none; }
 @media (max-width: 760px) {
-  .home { height: auto; min-height: 100dvh; overflow: visible; }
+  /* телефон: экран ровно по высоте, без прокрутки; зин занимает остаток, кнопка стоит внизу в потоке */
+  html, body { overflow: hidden; height: 100%; }
+  .home { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
   .home__head { padding: 18px 20px; }
-  .home__main { display: flex; flex-direction: column; align-items: stretch; }
-  .hero { padding: 36px 24px 8px; margin-top: 0; }
+  .home__main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .hero { flex: none; padding: 20px 24px 0; margin-top: 0; animation-name: zfade; }
   .hero__title { font-size: clamp(28px, 8.4vw, 40px); }
-  .scene { height: min(100vw, 520px); }
+  .hero__sub { margin: 16px 0 0; font-size: 15px; }
+  .hero__btn { display: none; }
+  .scene { flex: 1; min-height: 0; height: auto; overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
+  .mbtn { display: flex; flex: none; margin: 8px 16px calc(16px + env(safe-area-inset-bottom)); height: 56px; min-height: 56px; font-size: 18px; background: #141413; color: #F4F2EC; }
 }
 </style>
 </head>
@@ -66,6 +74,7 @@
   <main class="home__main">
     <div class="hero">
       <h1 class="hero__title ink">Кривенько,<br>значит искренне</h1>
+      <p class="hero__sub">Собери зин, маленький журнал из&nbsp;одного листа&nbsp;A4 с&nbsp;твоими фото и&nbsp;словами, распечатай и&nbsp;подари близкому.</p>
       <a class="btn hero__btn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
     </div>
 
@@ -75,6 +84,7 @@
         <div class="zine" id="zine" aria-hidden="true"></div>
       </div>
     </div>
+    <a class="btn mbtn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
   </main>
 </div>
 <script src="js/home-pages.js?v=10"></script>
