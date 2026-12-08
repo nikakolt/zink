@@ -388,6 +388,7 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function () {
           zf.hidden = true; done.hidden = false;
+          var paper = zf.closest('.tp'); if (paper) tear(paper);
           var sk = done.querySelector('svg.sk'); if (sk) { draw(sk); requestAnimationFrame(function () { sk.classList.add('is-drawn'); }); }
           if (window.zinkGoal) window.zinkGoal('form_sent');
         })
