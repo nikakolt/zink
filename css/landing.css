@@ -333,8 +333,8 @@ button { font: inherit; color: inherit; }
 .form__note { margin: 0; color: var(--grey); text-transform: none; }
 .form__note.is-err { color: #C4352B; }
 .form__done { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 8px 0; }
-.form__done[hidden] { display: none; }
-.form__done-t { margin: 0; font-family: var(--type); font-size: 36px; letter-spacing: -.03em; }
+.form[hidden], .form__done[hidden] { display: none !important; }
+.form__done-t { margin: 0; padding: 6px 0 0 14px; font-family: var(--type); font-size: 36px; letter-spacing: -.03em; }
 .form__done .mark .sk { left: -12%; top: -30%; width: 124%; height: 160%; }
 @media (max-width: 1000px) {
   .contact { grid-template-columns: 1fr; }
