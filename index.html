@@ -3,81 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZINK</title>
-<meta name="description" content="Кривенько, значит искренне">
-<meta property="og:title" content="ZINK">
-<meta property="og:description" content="Кривенько, значит искренне">
+<title>ZINK · зин в подарок за один вечер</title>
+<meta name="description" content="Собери зин из одного листа A4 с твоими фото и словами, распечатай и подари близкому. Бесплатно и без регистрации.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://zink.press/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZINK">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="ZINK · зин в подарок за один вечер">
+<meta property="og:description" content="Собери зин из одного листа A4 с твоими фото и словами, распечатай и подари близкому. Бесплатно и без регистрации.">
+<meta property="og:url" content="https://zink.press/">
+<meta property="og:image" content="https://zink.press/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Зин в подарок за один вечер. Раскрытый зин из листа A4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ZINK","url":"https://zink.press/","applicationCategory":"DesignApplication","operatingSystem":"Any","inLanguage":"ru","description":"Собери зин из одного листа A4 с твоими фото и словами, распечатай и подари близкому. Бесплатно и без регистрации.","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Sans:wght@400;700&family=PT+Sans+Narrow:wght@700&family=PT+Mono&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
-<style>
-.home { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-.home__head { padding: 24px 36px; flex: none; position: relative; z-index: 2; }
-.home__main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 38%) 1fr; align-items: center; }
-
-/* Левый блок: как был */
-.hero { display: flex; flex-direction: column; gap: 0; padding-left: max(56px, 11vw); margin-top: -6vh; animation: zkin 1s cubic-bezier(.2,.7,.2,1) both; }
-.hero__title { margin: 0; font-family: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace; font-weight: 400; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; word-spacing: -0.3em; text-shadow: 0 0 .6px rgba(20,20,19,.55); color: #141413; }
-.hero__sub { margin: 20px 0 32px; max-width: 340px; font: 400 15px/1.55 Inter, system-ui, sans-serif; color: #6B6B67; text-wrap: pretty; }
-.hero__btn { align-self: flex-start; height: 48px; min-height: 48px; padding: 0 22px; background: #141413; color: #F4F2EC; font-size: 15px; letter-spacing: -.005em; }
-
-/* 3D-зин */
-.scene { position: relative; width: 100%; height: 100%; perspective: 2000px; perspective-origin: 50% 35%; }
-.scene__float { position: absolute; left: 50%; top: 47%; width: 0; height: 0; transform-style: preserve-3d; }
-.zine { position: absolute; transform-style: preserve-3d; opacity: 0; transition: opacity .35s ease; }
-.zine.is-ready { opacity: 1; }
-.scene.is-ready .floor { visibility: visible; }
-.leaf { position: absolute; left: 50%; top: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
-.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #F1EDE4; overflow: hidden; }
-.face--back { transform: rotateY(180deg); }
-.face canvas { display: block; width: 100%; height: 100%; }
-/* бумага и потёртости рисуются прямо на страницах (js/home3d.js) */
-.face--front::after, .face--back::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.face--front::after { background: linear-gradient(90deg, rgba(40,36,30,.28), rgba(40,36,30,.08) 6%, rgba(40,36,30,0) 22%); }
-.face--back::after { background: linear-gradient(270deg, rgba(40,36,30,.28), rgba(40,36,30,.08) 6%, rgba(40,36,30,0) 22%); }
-.shade { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; }
-.face--front .shade { background: linear-gradient(90deg, rgba(20,18,15,.55), rgba(20,18,15,.12) 55%, rgba(255,255,255,.08)); }
-.face--back .shade { background: linear-gradient(270deg, rgba(20,18,15,.55), rgba(20,18,15,.12) 55%, rgba(255,255,255,.08)); }
-.edge { position: absolute; top: 0; height: 100%; width: 3px; background: linear-gradient(90deg, #E9E7E2, #D8D5CF); }
-.floor { position: absolute; left: 50%; top: 47%; visibility: hidden; border-radius: 50%; background: radial-gradient(closest-side, rgba(40,36,30,.30), rgba(40,36,30,0)); pointer-events: none; }
-
-@keyframes zfade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes zkin { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-.mbtn { display: none; }
-@media (max-width: 760px) {
-  /* телефон: экран ровно по высоте, без прокрутки; зин занимает остаток, кнопка стоит внизу в потоке */
-  html, body { overflow: hidden; height: 100%; }
-  .home { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
-  .home__head { padding: 18px 20px; }
-  .home__main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
-  .hero { flex: none; padding: 20px 24px 0; margin-top: 0; animation-name: zfade; }
-  .hero__title { font-size: clamp(28px, 8.4vw, 40px); }
-  .hero__sub { margin: 16px 0 0; font-size: 15px; }
-  .hero__btn { display: none; }
-  .scene { flex: 1; min-height: 0; height: auto; overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
-  .mbtn { display: flex; flex: none; margin: 8px 16px calc(16px + env(safe-area-inset-bottom)); height: 56px; min-height: 56px; font-size: 18px; background: #141413; color: #F4F2EC; }
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=PT+Sans:wght@700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/landing.css?v=12">
+<script src="js/metrika.js?v=2"></script>
 </head>
 <body>
-<div class="home" id="home">
-  <header class="home__head"><a class="logo" href="index.html">ZINK</a></header>
 
-  <main class="home__main">
-    <div class="hero">
-      <h1 class="hero__title ink">Кривенько,<br>значит искренне</h1>
-      <p class="hero__sub">Собери зин, маленький журнал из&nbsp;одного листа&nbsp;A4 с&nbsp;твоими фото и&nbsp;словами, распечатай и&nbsp;подари близкому.</p>
+<!-- Фильтр «грифельный карандаш»: дрожание линии и зернистость графита -->
+<svg class="defs" aria-hidden="true" focusable="false">
+  <filter id="graphite" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="wob"/>
+    <feDisplacementMap in="SourceGraphic" in2="wob" scale="3" xChannelSelector="R" yChannelSelector="G" result="line"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="mask"/>
+    <feComposite in="line" in2="mask" operator="in"/>
+  </filter>
+  <!-- Восковой мелок: линия шире, в ней больше просветов бумаги -->
+  <filter id="crayon" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="21" result="wob"/>
+    <feDisplacementMap in="SourceGraphic" in2="wob" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="line"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.55 0.35" numOctaves="2" seed="4" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.0" result="mask"/>
+    <feComposite in="line" in2="mask" operator="in"/>
+  </filter>
+  <!-- Для больших контурных букв: линия гуляет сильнее, как от руки -->
+  <filter id="scrawl" x="-5%" y="-10%" width="110%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.011 0.018" numOctaves="2" seed="5" result="wob"/>
+    <feDisplacementMap in="SourceGraphic" in2="wob" scale="14" xChannelSelector="R" yChannelSelector="G" result="line"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="1" seed="12" result="jit"/>
+    <feDisplacementMap in="line" in2="jit" scale="2.5" xChannelSelector="G" yChannelSelector="R" result="line2"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="8" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="mask"/>
+    <feComposite in="line2" in2="mask" operator="in"/>
+  </filter>
+</svg>
+
+<header class="bar">
+  <a class="logo" href="#top" aria-label="ZINK, наверх">ZINK</a>
+  <nav class="bar__nav mono" aria-label="Разделы">
+    <a href="#why">Зачем</a>
+    <a href="#can">Что можно</a>
+    <a href="#how">Как</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#price">Цена</a>
+    <a href="#contact">Связь</a>
+  </nav>
+  <a class="bar__cta mono" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
+</header>
+
+<main id="top">
+
+<!-- 1. Первый экран -->
+<section class="hero" id="home">
+
+  <div class="hero__main">
+    <div class="hero__text">
+      <h1 class="hero__title">Зин в&nbsp;подарок за&nbsp;один вечер</h1>
+      <p class="hero__sub">Выбери шаблон, замени фото, распечатай и&nbsp;сложи по&nbsp;инструкции. Получится маленький журнал из&nbsp;одного листа&nbsp;A4.</p>
       <a class="btn hero__btn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
     </div>
 
+    <div class="tags" aria-hidden="true">
+      <span class="tag tp" style="--bg:#FFFEFA; --r:-6deg; left:52%; top:14%" data-tseed="31"><span class="tp__in">бесплатно</span></span>
+      <span class="tag tp" style="--bg:#FFFEFA; --r:4deg; right:4%; top:30%" data-tseed="32"><span class="tp__in">1&nbsp;лист A4</span></span>
+      <span class="tag tp" style="--bg:#FFFEFA; --r:-3deg; left:58%; bottom:12%" data-tseed="33"><span class="tp__in">без регистрации</span></span>
+    </div>
     <div class="scene" id="scene" aria-label="Зин листается сам: обложка, развороты, задник" role="img">
       <div class="floor" id="floor" aria-hidden="true"></div>
       <div class="scene__float" id="float">
@@ -85,9 +97,223 @@
       </div>
     </div>
     <a class="btn mbtn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
-  </main>
+  </div>
+
+  <a class="hero__down mono" href="#why" aria-label="Листать дальше">↓</a>
+</section>
+
+<!-- 2. Проблема: листы складываются стопкой по мере прокрутки -->
+<section class="story" id="why">
+  <div class="story__pin scat" data-n="7" data-big="1" data-seed="202">
+    <p class="story__k mono"><span>01</span> Зачем</p>
+    <div class="story__stack">
+      <article class="sheet tp" style="--bg:#FFFEFA; --r:-3deg; --x:-6%; --y:-4%" data-tseed="11"><div class="tp__in">
+        <p class="sheet__t">Фотокниги в&nbsp;подарок почти всегда одинаковые.</p>
+      </div></article>
+      <article class="sheet tp" style="--bg:#FFFEFA; --r:2deg; --x:5%; --y:2%" data-tseed="12"><div class="tp__in">
+        <p class="sheet__t">Их долго верстать, а&nbsp;выглядят они как образец из&nbsp;каталога.</p>
+      </div></article>
+      <article class="sheet tp" style="--bg:#FFFEFA; --r:-1deg; --x:-2%; --y:6%" data-tseed="13"><div class="tp__in">
+        <p class="sheet__t">А&nbsp;самодельное запоминается. Даже если вышло неровно.</p>
+      </div></article>
+      <article class="sheet tp sheet--last" style="--bg:#FFFEFA; --r:1.5deg; --x:2%; --y:-1%" data-tseed="14"><div class="tp__in">
+        <p class="sheet__t"><span class="mark">Кривенько, значит искренне.<svg class="sk" data-shape="ellipse" data-seed="7"></svg></span></p>
+      </div></article>
+    </div>
+    <div class="story__bar" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<!-- 3. Что можно: колонки раскрываются по нажатию -->
+<section class="can" id="can">
+  <div class="can__head">
+    <p class="kicker mono"><span>02</span> Что можно</p>
+  </div>
+
+  <div class="cols" role="tablist" aria-label="Возможности редактора">
+    <div class="col is-open">
+      <button class="col__tab" role="tab" aria-selected="true" aria-controls="c1" id="t1"><span class="col__name">Карандаш</span><sup class="mono">01</sup></button>
+      <div class="col__body" role="tabpanel" id="c1" aria-labelledby="t1">
+        <div class="col__pic pic pic--pencil">
+          <img src="assets/pages/t2-3.webp" alt="" class="page page--a" loading="lazy">
+        </div>
+        <p class="col__text">Рисуй на&nbsp;страницах грифельным карандашом. Есть ластик и&nbsp;любой цвет грифеля.</p>
+      </div>
+    </div>
+    <div class="col">
+      <button class="col__tab" role="tab" aria-selected="false" aria-controls="c2" id="t2"><span class="col__name">Детали</span><sup class="mono">02</sup></button>
+      <div class="col__body" role="tabpanel" id="c2" aria-labelledby="t2">
+        <div class="col__pic pic pic--decor">
+          <img src="assets/pages/t2-1.webp" alt="" class="page page--b" loading="lazy">
+          <img src="assets/pages/t2-7.webp" alt="" class="page page--c" loading="lazy">
+        </div>
+        <p class="col__text">Любую деталь шаблона можно оставить или спрятать одной кнопкой.</p>
+      </div>
+    </div>
+    <div class="col">
+      <button class="col__tab" role="tab" aria-selected="false" aria-controls="c3" id="t3"><span class="col__name">Фото и&nbsp;текст</span><sup class="mono">03</sup></button>
+      <div class="col__body" role="tabpanel" id="c3" aria-labelledby="t3">
+        <div class="col__pic pic pic--move">
+          <div class="mini">
+            <div class="mini__sel"><img src="assets/main-photo.webp" alt="" loading="lazy"><i></i><i></i><i></i><i></i></div>
+            <span class="mini__text">минские&nbsp;собаки</span>
+          </div>
+        </div>
+        <p class="col__text">Двигай и&nbsp;увеличивай фото, выбирай кадр, пиши на&nbsp;странице.</p>
+      </div>
+    </div>
+    <div class="col">
+      <button class="col__tab" role="tab" aria-selected="false" aria-controls="c4" id="t4"><span class="col__name">Свой зин</span><sup class="mono">04</sup></button>
+      <div class="col__body" role="tabpanel" id="c4" aria-labelledby="t4">
+        <div class="col__pic pic pic--fan">
+          <img src="assets/pages/t2-1.webp" alt="" loading="lazy">
+          <img src="assets/pages/t1-1.webp" alt="" loading="lazy">
+          <img src="assets/pages/t2-4.webp" alt="" loading="lazy">
+        </div>
+        <p class="col__text">Собери зин из&nbsp;страниц разных шаблонов и&nbsp;расставь их в&nbsp;любом порядке.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Как: три шага в сетке -->
+<section class="how" id="how">
+  <div class="how__head scat" data-n="3" data-big="0" data-seed="404">
+    <p class="kicker mono"><span>03</span> Как</p>
+    <h2 class="h2">Сделать зин не&nbsp;так сложно</h2>
+    <p class="lead">Ни&nbsp;навыков дизайна, ни&nbsp;программ, ни&nbsp;регистрации. Всё прямо в&nbsp;браузере.</p>
+  </div>
+  <ol class="grid3">
+    <li class="cell">
+      <span class="cell__n" aria-hidden="true">1</span>
+      <div class="cell__pic pic pic--fan pic--small">
+        <img src="assets/pages/t2-1.webp" alt="" loading="lazy">
+        <img src="assets/pages/t1-1.webp" alt="" loading="lazy">
+        <img src="assets/pages/t2-4.webp" alt="" loading="lazy">
+      </div>
+      <p class="cell__t">Выбери шаблон или собери свой из&nbsp;разных страниц.</p>
+    </li>
+    <li class="cell">
+      <span class="cell__n" aria-hidden="true">2</span>
+      <div class="cell__pic pic pic--shot"><img src="assets/img/editor.webp" alt="Редактор ZINK" loading="lazy"></div>
+      <p class="cell__t">Вставь свои фото и&nbsp;текст. Подвинь, увеличь, дорисуй.</p>
+    </li>
+    <li class="cell">
+      <span class="cell__n" aria-hidden="true">3</span>
+      <div class="cell__pic pic pic--shot pic--sheet">
+        <img src="assets/img/sheet.webp" alt="Лист A4 с восемью страницами зина" loading="lazy">
+        <svg class="sk" data-shape="fold" data-seed="31"></svg>
+      </div>
+      <p class="cell__t">Распечатай лист&nbsp;A4 и&nbsp;сложи. Один надрез, пара сгибов, и&nbsp;зин готов.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- 5. Отзывы: записки разлетаются по странице -->
+<section class="notes" id="reviews">
+  <div class="notes__head">
+    <p class="kicker mono"><span>04</span> Отзывы</p>
+    <h2 class="h2">Отзывы о&nbsp;ручных подарках</h2>
+  </div>
+  <div class="notes__field scat" data-n="6" data-big="1" data-seed="505">
+    <figure class="note tp" style="--bg:#FFFEFA; --r:-4deg; --sp:.12" data-tseed="21"><div class="tp__in">
+      <div class="note__face"><svg class="sk" data-shape="face" data-seed="41"></svg></div>
+      <blockquote>«Она сделала мне очень кривую косую открытку, но&nbsp;это было очень мило»</blockquote>
+      <figcaption class="mono">Аня</figcaption>
+    </div></figure>
+    <figure class="note tp" style="--bg:#FFFEFA; --r:3deg; --sp:-.08" data-tseed="22"><div class="tp__in">
+      <div class="note__face"><svg class="sk" data-shape="face" data-seed="47"></svg></div>
+      <blockquote>«Такое не&nbsp;сгенерируешь»</blockquote>
+      <figcaption class="mono">Катя</figcaption>
+    </div></figure>
+    <figure class="note tp" style="--bg:#FFFEFA; --r:-1.5deg; --sp:.2" data-tseed="23"><div class="tp__in">
+      <div class="note__face"><svg class="sk" data-shape="face" data-seed="53"></svg></div>
+      <blockquote>«Человек же потратил время, это ценно»</blockquote>
+      <figcaption class="mono">Лера</figcaption>
+    </div></figure>
+  </div>
+</section>
+
+<!-- 6. Цена: чек со счётчиком -->
+<section class="price" id="price">
+  <div class="price__text scat" data-n="2" data-big="0" data-seed="606">
+    <p class="kicker mono"><span>05</span> Цена</p>
+    <h2 class="h2">Сколько стоит такой подарок?</h2>
+    <p class="lead">Давай посчитаем. Конструктор бесплатный, платишь только за&nbsp;печать.</p>
+    <div class="counter" role="group" aria-label="Сколько зинов">
+      <span class="counter__label">Скольким людям подаришь?</span>
+      <div class="counter__ctrl">
+        <button type="button" class="counter__btn" data-d="-1" aria-label="Меньше">−</button>
+        <output class="counter__val" id="cnt">1</output>
+        <button type="button" class="counter__btn" data-d="1" aria-label="Больше">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="price__receipt scat" data-n="4" data-big="0" data-seed="707">
+    <div class="receipt-wrap"><div class="receipt" aria-live="polite">
+      <p class="receipt__head mono">ZINK · чек</p>
+      <ul class="receipt__rows mono">
+        <li><span>Шаблон</span><i></i><span>0 ₽</span></li>
+        <li><span>Редактор</span><i></i><span>0 ₽</span></li>
+        <li><span>Регистрация</span><i></i><span>не нужна</span></li>
+        <li><span>Печать листа A4 <em id="cntx">× 1</em></span><i></i><span id="print">≈ 100 ₽</span></li>
+      </ul>
+      <p class="receipt__total mono"><span>Итого</span><span class="mark"><span id="total">≈ 100 ₽</span><svg class="sk" data-shape="ellipse" data-seed="52"></svg></span></p>
+      <p class="receipt__note mono">Цена печати средняя</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- 6½. Форма: заявки приходят на почту через Formspree -->
+<section class="contact" id="contact">
+  <div class="contact__text">
+    <p class="kicker mono"><span>06</span> Связь</p>
+    <h2 class="h2">Есть идея или вопрос?</h2>
+    <p class="lead">Напиши нам. Подскажем с&nbsp;печатью, добавим шаблон под твою историю или просто ответим.</p>
+  </div>
+  <div class="contact__form">
+    <div class="tp contact__paper" style="--bg:#FFFEFA" data-tseed="61"><div class="tp__in">
+      <form class="form" id="zform" action="https://formspree.io/f/mvkrgjqp" method="POST" novalidate>
+        <label class="field"><span class="field__label mono">Как тебя зовут</span>
+          <input class="field__input" type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label class="field"><span class="field__label mono">Почта или телеграм</span>
+          <input class="field__input" type="text" name="contact" autocomplete="email" required maxlength="120" placeholder="name@mail.ru или @nick"></label>
+        <label class="field"><span class="field__label mono">Сообщение</span>
+          <textarea class="field__input field__input--area" name="message" rows="4" required maxlength="2000"></textarea></label>
+        <input type="text" name="_gotcha" class="form__trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="_subject" value="ZINK: новая заявка с сайта">
+        <div class="form__row">
+          <button class="btn form__btn" type="submit">Отправить <span aria-hidden="true">→</span></button>
+          <p class="form__note mono" id="znote" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="form__done" id="zdone" hidden>
+        <p class="form__done-t"><span class="mark">Получили!<svg class="sk" data-shape="ellipse" data-seed="62"></svg></span></p>
+        <p class="lead">Ответим в&nbsp;течение пары дней. А&nbsp;пока можно собрать зин.</p>
+        <a class="btn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 7. Большая кнопка и подпись -->
+<div class="end">
+  <a class="big scat" href="templates.html" data-n="5" data-big="1" data-seed="808">
+  <span class="big__k mono">Попробуем?</span>
+  <span class="big__t">Сделать зин <span class="big__arr" aria-hidden="true">→</span></span>
+</a>
+  <footer class="end__info">
+    <div class="end__cell"><a class="logo" href="#top">ZINK</a></div>
+    <div class="end__cell mono">Кривенько, значит искренне</div>
+    <div class="end__cell mono muted">Бесплатно, без регистрации</div>
+    <div class="end__cell mono muted">© 2026</div>
+  </footer>
 </div>
-<script src="js/home-pages.js?v=10"></script>
-<script src="js/home3d.js?v=9"></script>
+
+</main>
+
+<script src="js/home-pages.js?v=11"></script>
+<script src="js/home3d.js?v=11"></script>
+<script src="js/landing.js?v=12"></script>
 </body>
 </html>

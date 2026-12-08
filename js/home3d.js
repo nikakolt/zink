@@ -6,6 +6,7 @@
   var zine = document.getElementById('zine');
   var floor = document.getElementById('floor');
   var home = document.getElementById('home');
+  if (!scene || !zine || !floatEl || !floor || !home) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var RATIO = 595 / 842;
 
@@ -176,7 +177,11 @@
   // ---------- кадр ----------
   var t0 = null, last = new Map();
   function set(el, prop, val) { var k = last.get(el) || {}; if (k[prop] !== val) { k[prop] = val; last.set(el, k); el.style[prop] = val; } }
+  // пока первый экран не виден, зин не пересчитываем: так прокрутка ниже идёт плавно
+  var onScreen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(home);
   function frame(now) {
+    if (!onScreen && t0 !== null) { requestAnimationFrame(frame); return; }
     // часы идут только с момента, когда зин показан: до этого он стоит закрытым и неподвижным
     var T = t0 === null ? 0 : (now - t0) / 1000, t = T % LOOP;
     var a = reduce ? [1, 0, 0, 0] : [0, 1, 2, 3].map(function (i) { return flipAt(i, t); });
@@ -209,8 +214,10 @@
     // тень на полу: ширина по видимой части зина
     var open = Math.min(a[0], 1 - a[3]);
     var fw = pw * (1.15 + open) * (1 - fy / ph * 0.6);
-    floor.style.width = fw.toFixed(1) + 'px';
-    floor.style.transform = 'translate(' + (-fw / 2 + shift * 0.85 - mx * 24).toFixed(1) + 'px, ' + (ph * 0.5 + ph * 0.06).toFixed(1) + 'px)';
+    // ширину тени меняем через scale, а не width: так не пересчитывается раскладка страницы
+    var fw0 = pw * 2.4;
+    set(floor, 'width', fw0.toFixed(1) + 'px'); set(floor, 'transformOrigin', '0 0');
+    floor.style.transform = 'translate(' + (-fw / 2 + shift * 0.85 - mx * 24).toFixed(1) + 'px, ' + (ph * 0.5 + ph * 0.06).toFixed(1) + 'px) scaleX(' + (fw / fw0).toFixed(4) + ')';
     floor.style.opacity = (0.85 - fy / ph * 4).toFixed(3);
 
     if (!reduce) requestAnimationFrame(frame);
@@ -218,6 +225,8 @@
 
   layout();
   window.addEventListener('resize', layout);
+  // в Тильде блок может поменять размер без изменения окна
+  if (window.ResizeObserver) new ResizeObserver(function () { layout(); }).observe(scene);
   frame(performance.now());   // сразу ставим листы по местам, ещё до загрузки страниц
   paint();
 })();

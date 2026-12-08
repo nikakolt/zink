@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZINK</title>
+<meta name="description" content="Собери зин из одного листа A4 с твоими фото и словами, распечатай и подари близкому. Бесплатно и без регистрации.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://zink.press/index-3d.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZINK">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="ZINK">
+<meta property="og:description" content="Собери зин из одного листа A4 с твоими фото и словами, распечатай и подари близкому. Бесплатно и без регистрации.">
+<meta property="og:url" content="https://zink.press/index-3d.html">
+<meta property="og:image" content="https://zink.press/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Зин в подарок за один вечер. Раскрытый зин из листа A4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Sans:wght@400;700&family=PT+Sans+Narrow:wght@700&family=PT+Mono&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.home { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.home__head { padding: 24px 36px; flex: none; position: relative; z-index: 2; }
+.home__main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 38%) 1fr; align-items: center; }
+
+/* Левый блок: как был */
+.hero { display: flex; flex-direction: column; gap: 0; padding-left: max(56px, 11vw); margin-top: -6vh; animation: zkin 1s cubic-bezier(.2,.7,.2,1) both; }
+.hero__title { margin: 0; font-family: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace; font-weight: 400; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; word-spacing: -0.3em; text-shadow: 0 0 .6px rgba(20,20,19,.55); color: #141413; }
+.hero__sub { margin: 20px 0 32px; max-width: 340px; font: 400 15px/1.55 Inter, system-ui, sans-serif; color: #6B6B67; text-wrap: pretty; }
+.hero__btn { align-self: flex-start; height: 48px; min-height: 48px; padding: 0 22px; background: #141413; color: #F4F2EC; font-size: 15px; letter-spacing: -.005em; }
+
+/* 3D-зин */
+.scene { position: relative; width: 100%; height: 100%; perspective: 2000px; perspective-origin: 50% 35%; }
+.scene__float { position: absolute; left: 50%; top: 47%; width: 0; height: 0; transform-style: preserve-3d; }
+.zine { position: absolute; transform-style: preserve-3d; opacity: 0; transition: opacity .35s ease; }
+.zine.is-ready { opacity: 1; }
+.scene.is-ready .floor { visibility: visible; }
+.leaf { position: absolute; left: 50%; top: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #F1EDE4; overflow: hidden; }
+.face--back { transform: rotateY(180deg); }
+.face canvas { display: block; width: 100%; height: 100%; }
+/* бумага и потёртости рисуются прямо на страницах (js/home3d.js) */
+.face--front::after, .face--back::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.face--front::after { background: linear-gradient(90deg, rgba(40,36,30,.28), rgba(40,36,30,.08) 6%, rgba(40,36,30,0) 22%); }
+.face--back::after { background: linear-gradient(270deg, rgba(40,36,30,.28), rgba(40,36,30,.08) 6%, rgba(40,36,30,0) 22%); }
+.shade { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; }
+.face--front .shade { background: linear-gradient(90deg, rgba(20,18,15,.55), rgba(20,18,15,.12) 55%, rgba(255,255,255,.08)); }
+.face--back .shade { background: linear-gradient(270deg, rgba(20,18,15,.55), rgba(20,18,15,.12) 55%, rgba(255,255,255,.08)); }
+.edge { position: absolute; top: 0; height: 100%; width: 3px; background: linear-gradient(90deg, #E9E7E2, #D8D5CF); }
+.floor { position: absolute; left: 50%; top: 47%; visibility: hidden; border-radius: 50%; background: radial-gradient(closest-side, rgba(40,36,30,.30), rgba(40,36,30,0)); pointer-events: none; }
+
+@keyframes zfade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zkin { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.mbtn { display: none; }
+@media (max-width: 760px) {
+  /* телефон: экран ровно по высоте, без прокрутки; зин занимает остаток, кнопка стоит внизу в потоке */
+  html, body { overflow: hidden; height: 100%; }
+  .home { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  .home__head { padding: 18px 20px; }
+  .home__main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .hero { flex: none; padding: 20px 24px 0; margin-top: 0; animation-name: zfade; }
+  .hero__title { font-size: clamp(28px, 8.4vw, 40px); }
+  .hero__sub { margin: 16px 0 0; font-size: 15px; }
+  .hero__btn { display: none; }
+  .scene { flex: 1; min-height: 0; height: auto; overflow: hidden; position: relative; z-index: 0; isolation: isolate; }
+  .mbtn { display: flex; flex: none; margin: 8px 16px calc(16px + env(safe-area-inset-bottom)); height: 56px; min-height: 56px; font-size: 18px; background: #141413; color: #F4F2EC; }
+}
+</style>
+</head>
+<body>
+<div class="home" id="home">
+  <header class="home__head"><a class="logo" href="index.html">ZINK</a></header>
+
+  <main class="home__main">
+    <div class="hero">
+      <h1 class="hero__title ink">Кривенько,<br>значит искренне</h1>
+      <p class="hero__sub">Собери зин, маленький журнал из&nbsp;одного листа&nbsp;A4 с&nbsp;твоими фото и&nbsp;словами, распечатай и&nbsp;подари близкому.</p>
+      <a class="btn hero__btn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="scene" id="scene" aria-label="Зин листается сам: обложка, развороты, задник" role="img">
+      <div class="floor" id="floor" aria-hidden="true"></div>
+      <div class="scene__float" id="float">
+        <div class="zine" id="zine" aria-hidden="true"></div>
+      </div>
+    </div>
+    <a class="btn mbtn" href="templates.html">Сделать зин <span aria-hidden="true">→</span></a>
+  </main>
+</div>
+<script src="js/home-pages.js?v=10"></script>
+<script src="js/home3d.js?v=9"></script>
+</body>
+</html>

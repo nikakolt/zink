@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /index-old.html
+Disallow: /index-3d.html
+
+Sitemap: https://zink.press/sitemap.xml
