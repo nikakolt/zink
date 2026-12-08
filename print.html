@@ -26,27 +26,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Sans:wght@400;700&family=PT+Sans+Narrow:wght@700&family=PT+Mono&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=4">
 <style>
 .pr { flex: 1; min-height: 0; width: 100%; max-width: 1160px; margin: 0 auto; padding: 24px 40px; display: flex; gap: 64px; align-items: safe center; overflow-y: auto; }
 .pr__sheet { flex: 1 1 560px; min-width: 0; background: #F1F1EF; padding: 36px 28px; display: flex; justify-content: center; }
 .pr__sheet canvas { display: block; width: 100%; max-width: 760px; max-height: calc(100dvh - 61px - 48px - 72px); object-fit: contain; aspect-ratio: 297 / 210; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 14px 32px rgba(0,0,0,.14); background: #FFFFFF; }
 .pr__side { flex: 0 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
-.pr__title { margin: 0; font-weight: 600; font-size: 40px; letter-spacing: -0.035em; line-height: 1; }
+.pr__title { font-size: 44px; }
 .steps-list { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.4; }
 .steps-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr); padding: 9px 0; border-top: 1px solid #E3E3DF; }
 .steps-list li:last-child { border-bottom: 1px solid #E3E3DF; }
 .bl { border: 1px solid #E3E3DF; }
 .bl > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; cursor: pointer; font: 500 11px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .02em; }
 .bl > summary::-webkit-details-marker { display: none; }
-.bl > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid #111111; border-bottom: 1.5px solid #111111; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+.bl > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
 .bl[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .bl__body { padding: 0 14px 14px; font-size: 13px; line-height: 1.5; color: #4A4742; display: flex; flex-direction: column; gap: 8px; }
 .bl__body p { margin: 0; }
 .bl__body ul { margin: 0; padding-left: 18px; }
 .bl__body li { margin: 3px 0; }
-.bl__body b { color: #111111; font-weight: 600; }
-.bl__h { margin-bottom: -4px !important; color: #111111; font-weight: 600; }
+.bl__body b { color: var(--ink); font-weight: 600; }
+.bl__h { margin-bottom: -4px !important; color: var(--ink); font-weight: 600; }
 @media (max-width: 900px) {
   .app { height: auto; min-height: 100dvh; overflow: visible; }
   .pr { flex-direction: column; align-items: stretch; gap: 28px; padding: 20px 16px 40px; }
@@ -77,7 +77,7 @@
       <canvas id="sheet" width="1680" height="1188" role="img" aria-label="Весь зин на одном листе A4: верхний ряд страниц перевёрнут, по центру линия надреза"></canvas>
     </section>
     <section class="pr__side">
-      <h1 class="pr__title">Зин готов</h1>
+      <h1 class="title pr__title">Зин готов</h1>
       <ol class="steps-list">
         <li><span class="mono">01</span><span>Распечатай лист A4 с одной стороны</span></li>
         <li><span class="mono">02</span><span>Сложи по пунктиру на 8 частей</span></li>

@@ -26,33 +26,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Sans:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=4">
 <style>
 .lib { flex: 1; min-height: 0; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 40px; display: flex; flex-direction: column; justify-content: safe center; gap: 28px; overflow-y: auto; }
 .lib__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.lib__title { margin: 0; font-weight: 700; font-size: 40px; letter-spacing: -0.045em; line-height: 1; }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 28px; }
 /* Карточки держат высоту окна: ширина считается от доступной высоты */
 .grid { --cw: min(280px, calc((100vw - 80px - 84px) / 4), calc((100dvh - 61px - 64px - 68px - 36px - 68px) / 2 / .7)); grid-template-columns: repeat(4, var(--cw)); justify-content: space-between; }
-.card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #111111; }
+.card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--ink); }
 .card__thumb { width: 100%; aspect-ratio: 10 / 7; }
 .card--live .card__thumb { box-shadow: 0 10px 24px rgba(0,0,0,.14); transition: transform .25s, box-shadow .25s; }
 .card--live .card__thumb img { width: 100%; height: 100%; object-fit: cover; }
 .card--live:hover .card__thumb { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(0,0,0,.18); }
 .card--blank .card__thumb { background: linear-gradient(90deg, #FFFFFF 0 46%, #EDEDEA 49.6%, #E4E4E0 50%, #F1F1EE 50.6%, #FFFFFF 54%); box-shadow: 0 0 0 1px #ECECE8, 0 8px 20px rgba(0,0,0,.06); }
 .card--own .card__thumb { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1.5px dashed #BDBDB8; background: #FAFAF8; transition: border-color .2s, background .2s, transform .25s; }
-.card--own:hover .card__thumb { border-color: #111111; background: #FFFFFF; transform: translateY(-4px); }
+.card--own:hover .card__thumb { border-color: var(--ink); background: #FFFFFF; transform: translateY(-4px); }
 .own__plus { font: 300 40px/1 Inter, sans-serif; }
-.own__txt { font-size: 13px; line-height: 1.35; color: #4A4742; text-align: center; }
+.own__txt { font-size: 13px; line-height: 1.4; color: var(--grey); text-align: center; }
 .card__meta { display: flex; justify-content: space-between; align-items: baseline; }
-.card__name { font-weight: 600; font-size: 15px; }
+.card__name { font-weight: 500; font-size: 15px; }
 .card__ph { height: 8px; width: 90px; background: #EDEDEA; margin-top: 6px; }
 
 @media (max-width: 900px) {
   .app { height: auto; min-height: 100dvh; overflow: visible; }
   .lib { padding: 24px 20px 40px; justify-content: flex-start; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
-  .lib__title { font-size: 32px; }
+  .lib__head .title { font-size: 32px; }
 }
 </style>
 <script src="js/metrika.js?v=3"></script>
@@ -73,7 +72,7 @@
 
   <main class="lib">
     <div class="lib__head">
-      <h1 class="lib__title">Шаблоны</h1>
+      <h1 class="title">Шаблоны</h1>
       <span class="mono muted">8 страниц · один лист A4</span>
     </div>
     <div class="grid" id="grid">
