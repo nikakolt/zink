@@ -1,20 +1,32 @@
 /* ZINK · общие стили */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font-family: Inter, system-ui, sans-serif; color: #111111; background: #FFFFFF; -webkit-font-smoothing: antialiased; }
+:root {
+  --ink: #141413;
+  --blue: #152661;
+  --grey: #6B6B67;
+  --muted: #8A8A86;
+  --type: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace;
+}
+body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: #FFFFFF; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid #2F5BEA; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .logo { font: 700 22px 'PT Sans', sans-serif; letter-spacing: .01em; line-height: 1; text-decoration: none; }
-.mono { font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 1.5; text-transform: uppercase; letter-spacing: .02em; }
-.muted { color: #8A8A86; }
+.mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5; text-transform: uppercase; letter-spacing: .03em; }
+.muted { color: var(--muted); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: #111111; color: #FFFFFF; font: 500 15px Inter, sans-serif; text-decoration: none; transition: background .2s; }
-.btn:hover { background: #3A3A38; }
-.btn--outline { background: #FFFFFF; color: #111111; box-shadow: inset 0 0 0 1px #111111; }
-.btn--outline:hover { background: #111111; color: #FFFFFF; }
+/* Заголовки как на лендинге: печатная машинка */
+.title { margin: 0; font-family: var(--type); font-weight: 400; font-size: 44px; line-height: 1.04; letter-spacing: -0.03em; word-spacing: -0.25em; text-shadow: 0 0 .5px rgba(20,20,19,.5); }
+.title--s { font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; word-spacing: -0.15em; }
+.lead { font-size: 16px; line-height: 1.55; color: var(--grey); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: var(--blue); color: #FFFFFF; font: 500 15px Inter, sans-serif; text-decoration: none; transition: background .2s; }
+.btn:hover { background: #24398A; }
+.btn--outline { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.btn--outline:hover { background: var(--blue); color: #FFFFFF; box-shadow: none; }
 .btn--block { width: 100%; }
 
 /* Шапка сервиса с шагами */
@@ -22,8 +34,8 @@ button { font: inherit; color: inherit; }
 .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid #E3E3DF; flex: none; }
 .topbar__right { display: flex; justify-content: flex-end; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 26px; }
-.steps a { text-decoration: none; color: #8A8A86; }
-.steps a[aria-current="step"] { color: #111111; border-bottom: 1.5px solid #111111; padding-bottom: 3px; }
+.steps a { text-decoration: none; color: var(--muted); }
+.steps a[aria-current="step"] { color: var(--ink); border-bottom: 1.5px solid var(--ink); padding-bottom: 3px; }
 
 @media (max-width: 760px) {
   .app { height: auto; min-height: 100dvh; overflow: visible; }

@@ -11,7 +11,8 @@ button { font: inherit; color: inherit; }
 :root {
   --ink: #141413;
   --grey: #6B6B67;
-  --paper: #F4F2EC;
+  --paper: #FFFFFF;
+  --blue: #152661;
   --graphite: #3E3E40;
   --line: 1px solid #141413;
   --type: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace;
@@ -22,8 +23,8 @@ button { font: inherit; color: inherit; }
 .mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5; text-transform: uppercase; letter-spacing: .03em; }
 .muted { color: #8A8A86; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: var(--ink); color: #F4F2EC; font: 500 15px Inter, sans-serif; text-decoration: none; transition: background .2s; }
-.btn:hover { background: #3A3A38; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: var(--blue); color: #FFFFFF; font: 500 15px Inter, sans-serif; text-decoration: none; transition: background .2s; }
+.btn:hover { background: #24398A; }
 
 .kicker { margin: 0 0 20px; display: flex; gap: 14px; color: var(--ink); }
 .kicker span { color: #8A8A86; }
@@ -76,7 +77,7 @@ button { font: inherit; color: inherit; }
 .hero { position: relative; height: calc(100vh - var(--bar)); height: calc(100svh - var(--bar)); min-height: 560px; display: flex; flex-direction: column; overflow: hidden; border-bottom: var(--line); }
 .hero__bg { position: absolute; left: -2vw; right: -2vw; bottom: -13vw; font: 700 34vw/1 'PT Sans', sans-serif; letter-spacing: -.02em; text-align: center; color: transparent; -webkit-text-stroke: 1px var(--graphite); opacity: .22; filter: url(#scrawl); pointer-events: none; user-select: none; white-space: nowrap; }
 .hero__main { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 40%) 1fr; align-items: center; }
-.hero__text { display: flex; flex-direction: column; padding-left: max(40px, 9vw); margin-top: -16vh; animation: rise 1s cubic-bezier(.2,.7,.2,1) both; }
+.hero__text { display: flex; flex-direction: column; padding-left: max(40px, 9vw); margin-top: -6vh; animation: rise 1s cubic-bezier(.2,.7,.2,1) both; }
 .hero__was { margin: 0 0 6px; font-family: var(--type); font-size: 24px; letter-spacing: -0.02em; color: #8A8A86; }
 .hero__was .sk { left: -6%; width: 112%; top: 10%; height: 80%; }
 .hero__title { margin: 0; font-family: var(--type); font-weight: 400; font-size: clamp(36px, 3.4vw, 52px); line-height: .96; letter-spacing: -0.03em; word-spacing: -0.3em; text-shadow: 0 0 .6px rgba(20,20,19,.55); max-width: 480px; }
@@ -218,7 +219,7 @@ button { font: inherit; color: inherit; }
 .counter__label { font-size: 15px; }
 .counter__ctrl { display: inline-flex; align-items: center; box-shadow: inset 0 0 0 1px var(--ink); }
 .counter__btn { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; }
-.counter__btn:hover { background: var(--ink); color: #F4F2EC; }
+.counter__btn:hover { background: var(--blue); color: #FFFFFF; }
 .counter__btn:disabled { opacity: .3; cursor: default; background: transparent; color: var(--ink); }
 .counter__val { min-width: 44px; text-align: center; font: 500 16px 'IBM Plex Mono', monospace; }
 .receipt-wrap { width: min(360px, 100%); transform: rotate(1.2deg); filter: drop-shadow(0 1px 1px rgba(40,36,30,.18)) drop-shadow(0 14px 22px rgba(40,36,30,.16)); }
@@ -345,3 +346,55 @@ button { font: inherit; color: inherit; }
   .contact__form { padding: 40px 16px 56px; }
   .contact__paper .tp__in { padding: 26px 20px 24px; }
 }
+
+/* соцсети в подвале */
+.end__soc { gap: 18px; }
+.soc { display: inline-flex; width: 40px; height: 40px; color: var(--graphite); transition: transform .25s ease; }
+.soc svg { width: 100%; height: 100%; overflow: visible; }
+.soc path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: url(#graphite); }
+.soc:hover { transform: rotate(-6deg) scale(1.06); }
+.soc:focus-visible { outline: 1px dashed var(--graphite); outline-offset: 4px; }
+
+/* Синий финальный блок */
+.big { background: var(--blue); color: #FFFFFF; transition: background .3s; }
+.big:hover { background: #1B3078; }
+.big .big__k { color: #A9B8E6; }
+.big .big__t { color: #FFFFFF; text-shadow: none; }
+
+/* Синий фон у блока «Зачем» */
+.story { background: var(--blue); }
+.story::before { opacity: .12; }
+.story__k { color: #FFFFFF; }
+.story__k span { color: #A9B8E6; }
+.story__bar { background: rgba(255,255,255,.22); }
+.story__bar i { background: #FFFFFF; }
+.story .sheet.tp { box-shadow: 0 16px 30px -10px rgba(0,0,0,.45), 0 2px 6px -2px rgba(0,0,0,.25); }
+
+/* Узкая полоска с подписью «Что можно» */
+.can__head { padding: 22px 24px; }
+@media (max-width: 760px) { .can__head { padding: 18px 24px; } }
+
+/* Синяя шапка блока «Как», без лишнего воздуха сверху */
+.how__head { max-width: none; padding: 32px 24px 40px; background: var(--blue); color: #FFFFFF; }
+.how__head .kicker { color: #FFFFFF; }
+.how__head .kicker span { color: #A9B8E6; }
+.how__head .h2 { color: #FFFFFF; text-shadow: none; }
+.how__head .lead { color: #C9D3F1; }
+@media (max-width: 760px) { .how__head { padding: 24px 24px 32px; } }
+
+/* Синий блок «Цена» */
+.price, .price__receipt { background: var(--blue); }
+.price__text { color: #FFFFFF; border-right-color: rgba(255,255,255,.25); }
+.price .kicker { color: #FFFFFF; }
+.price .kicker span { color: #A9B8E6; }
+.price .h2 { color: #FFFFFF; text-shadow: none; }
+.price .lead { color: #C9D3F1; }
+.price .counter__ctrl { box-shadow: inset 0 0 0 1px #FFFFFF; }
+.price .counter__btn { color: #FFFFFF; }
+.price .counter__btn:hover { background: #FFFFFF; color: var(--blue); }
+.price .counter__btn:disabled { color: #FFFFFF; background: transparent; }
+.price .receipt-wrap { filter: drop-shadow(0 18px 28px rgba(0,0,0,.4)); }
+@media (max-width: 760px) { .price__text { border-bottom-color: rgba(255,255,255,.25); } }
+
+/* Зона зина на первом экране: мелки её обходят */
+.hero__zone { position: absolute; left: 4%; right: 4%; top: 12%; bottom: 10%; pointer-events: none; }
