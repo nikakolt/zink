@@ -301,7 +301,7 @@
     }
   };
 
-  var KEEP = 'h1, h2, p, blockquote, .btn, .counter, .receipt-wrap, .note, .pic, .cell__n, .story__k, .big__k, .big__t, .mbtn, .tag';
+  var KEEP = 'h1, h2, p, blockquote, .btn, .counter, .receipt-wrap, .note, .pic, .cell__n, .story__k, .big__k, .big__t, .mbtn, .tag, .hero__zone, .hero__down';
   function scatter(host) {
     var old = host.querySelector(':scope > svg.scatter'); if (old) host.removeChild(old);
     var box = host.getBoundingClientRect(), W = box.width, H = box.height;
@@ -317,12 +317,18 @@
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'scatter'); svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + W.toFixed(0) + ' ' + H.toFixed(0));
+    // ручная раскладка: data-at="x y размер вид цвет; ..." (x и y в процентах)
+    var spots = host.dataset.at ? host.dataset.at.split(';').map(function (t) {
+      var a = t.trim().split(/\s+/); return { x: +a[0], y: +a[1], s: +a[2], k: a[3], c: a[4] };
+    }) : null;
+    if (spots) { if (small) return; n = spots.length; }
     var k = 0;
     for (var i = 0; i < n; i++) {
       var size = i < big ? (small ? 100 : 170) + R() * (small ? 60 : 120) : (R() < .2 ? 50 + R() * 60 : 16 + R() * 34);
       var kind = i < big ? pick(BIGS, R) : pick(kinds, R);
       var ok = false, x, y, tries = 0;
-      while (!ok && tries++ < 40) {
+      if (spots) { size = spots[i].s; kind = spots[i].k; x = spots[i].x * W / 100; y = spots[i].y * H / 100; ok = true; }
+      else while (!ok && tries++ < 40) {
         if (placed.length && R() < .2) {
           var q = placed[Math.floor(R() * placed.length)], qs = (q.r - q.l) / 2 + size;
           x = (q.l + q.r) / 2 + (R() - .5) * qs * 2; y = (q.t + q.b) / 2 + (R() - .5) * qs * 2;
@@ -334,7 +340,7 @@
         if (ok) placed.push(me);
       }
       if (!ok) continue;
-      var col = pick(INKS, R), g = document.createElementNS(NS, 'g'), wax = false;
+      var col = (spots && spots[i].c) || pick(INKS, R), g = document.createElementNS(NS, 'g'), wax = false;
       g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
       MARKS[kind](size, R).forEach(function (m) {
         var p = document.createElementNS(NS, 'path');
