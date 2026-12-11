@@ -580,3 +580,11 @@ body { font-family: var(--text); }
   .note .tp__in { padding: 24px 22px 22px; }
   .note blockquote { font-size: 17px; }
 }
+
+/* ничего не вылезает за край экрана */
+html, body { overflow-x: clip; }
+
+/* «Зачем»: первый лист виден сразу */
+.story__stack .sheet:first-child { --off: 0px; }
+.story { height: 340vh; }
+@media (max-width: 1000px) { .story { height: 300vh; } }
