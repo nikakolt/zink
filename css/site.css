@@ -3,7 +3,7 @@
 html, body { margin: 0; height: 100%; }
 :root {
   --ink: #141413;
-  --blue: #152661;
+  --blue: #1A3165;
   --grey: #6B6B67;
   --muted: #8A8A86;
   --type: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace;
@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; }
 .lead { font-size: 16px; line-height: 1.55; color: var(--grey); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: var(--blue); color: #FFFFFF; font: 500 15px Inter, sans-serif; text-decoration: none; transition: background .2s; }
-.btn:hover { background: #24398A; }
+.btn:hover { background: #2A4580; }
 .btn--outline { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .btn--outline:hover { background: var(--blue); color: #FFFFFF; box-shadow: none; }
 .btn--block { width: 100%; }
@@ -44,3 +44,41 @@ button { font: inherit; color: inherit; }
   .steps { gap: 16px; justify-content: space-between; }
   .topbar__right .btn { min-height: 38px; padding: 0 14px; font-size: 13px; }
 }
+
+/* ============ Шрифты: Courier New для заголовков, Inter для текста ============ */
+:root { --type: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace; --text: 'Inter', system-ui, sans-serif; }
+body { font-family: var(--text); }
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text, .title, .title--s,
+.sec__title, .cat__title, .logo { font-family: var(--type); font-weight: 400; word-spacing: normal; text-shadow: none; }
+.h2, .hero__title, .big__t, .title { letter-spacing: -0.03em; }
+.sheet__t, .note blockquote, .col__name { letter-spacing: -0.015em; }
+.logo { letter-spacing: -0.02em; }
+.mono, .counter__val { font-family: var(--text); letter-spacing: .04em; }
+/* PT Mono: размеры */
+.title { font-size: 34px; letter-spacing: -0.02em; line-height: 1.1; }
+.title--s, .sec__title, .cat__title { font-size: 18px; }
+.logo { font-weight: 500; letter-spacing: -0.01em; }
+
+/* PT Mono, одно начертание */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text { font-weight: 400; }
+.logo { font-weight: 400; }
+.title, .title--s, .sec__title, .cat__title { font-weight: 400; }
+
+/* PT Mono: моноширинный, пробелы чуть плотнее */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .note blockquote, .form__done-t, .title { word-spacing: -0.2em; }
+.logo { font-family: var(--type); font-weight: 400; letter-spacing: -0.05em; }
+
+/* Roboto Mono Light */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text, .title, .title--s, .sec__title, .cat__title { font-weight: 300; }
+.h2, .hero__title, .big__t, .title { letter-spacing: -0.04em; word-spacing: -0.15em; }
+.logo { font-weight: 500; letter-spacing: -0.06em; }
+
+/* Courier New: одно обычное начертание */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text, .title, .title--s, .sec__title, .cat__title { font-weight: 400; text-shadow: 0 0 .5px rgba(20,20,19,.45); }
+.h2, .hero__title, .big__t, .title { letter-spacing: -0.03em; word-spacing: -0.25em; }
+.logo { font-weight: 700; letter-spacing: -0.04em; }
+
+/* Шапка как на лендинге */
+.topbar { border-bottom: 1px solid #E3E3DF; }
+.topbar .logo { font: 700 24px/1 'PT Sans', sans-serif; letter-spacing: -0.01em; text-shadow: none; }
+.steps { font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }

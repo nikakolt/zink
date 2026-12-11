@@ -12,7 +12,7 @@ button { font: inherit; color: inherit; }
   --ink: #141413;
   --grey: #6B6B67;
   --paper: #FFFFFF;
-  --blue: #152661;
+  --blue: #1A3165;
   --graphite: #3E3E40;
   --line: 1px solid #141413;
   --type: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace;
@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; }
 .muted { color: #8A8A86; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; cursor: pointer; background: var(--blue); color: #FFFFFF; font: 500 15px Inter, sans-serif; text-decoration: none; transition: background .2s; }
-.btn:hover { background: #24398A; }
+.btn:hover { background: #2A4580; }
 
 .kicker { margin: 0 0 20px; display: flex; gap: 14px; color: var(--ink); }
 .kicker span { color: #8A8A86; }
@@ -355,46 +355,228 @@ button { font: inherit; color: inherit; }
 .soc:hover { transform: rotate(-6deg) scale(1.06); }
 .soc:focus-visible { outline: 1px dashed var(--graphite); outline-offset: 4px; }
 
-/* Синий финальный блок */
-.big { background: var(--blue); color: #FFFFFF; transition: background .3s; }
-.big:hover { background: #1B3078; }
-.big .big__k { color: #A9B8E6; }
-.big .big__t { color: #FFFFFF; text-shadow: none; }
-
-/* Синий фон у блока «Зачем» */
-.story { background: var(--blue); }
-.story::before { opacity: .12; }
-.story__k { color: #FFFFFF; }
-.story__k span { color: #A9B8E6; }
-.story__bar { background: rgba(255,255,255,.22); }
-.story__bar i { background: #FFFFFF; }
-.story .sheet.tp { box-shadow: 0 16px 30px -10px rgba(0,0,0,.45), 0 2px 6px -2px rgba(0,0,0,.25); }
-
 /* Узкая полоска с подписью «Что можно» */
 .can__head { padding: 22px 24px; }
 @media (max-width: 760px) { .can__head { padding: 18px 24px; } }
 
-/* Синяя шапка блока «Как», без лишнего воздуха сверху */
-.how__head { max-width: none; padding: 32px 24px 40px; background: var(--blue); color: #FFFFFF; }
-.how__head .kicker { color: #FFFFFF; }
-.how__head .kicker span { color: #A9B8E6; }
-.how__head .h2 { color: #FFFFFF; text-shadow: none; }
-.how__head .lead { color: #C9D3F1; }
+/* Шапка блока «Как» без лишнего воздуха сверху */
+.how__head { max-width: none; padding: 32px 24px 40px; }
 @media (max-width: 760px) { .how__head { padding: 24px 24px 32px; } }
-
-/* Синий блок «Цена» */
-.price, .price__receipt { background: var(--blue); }
-.price__text { color: #FFFFFF; border-right-color: rgba(255,255,255,.25); }
-.price .kicker { color: #FFFFFF; }
-.price .kicker span { color: #A9B8E6; }
-.price .h2 { color: #FFFFFF; text-shadow: none; }
-.price .lead { color: #C9D3F1; }
-.price .counter__ctrl { box-shadow: inset 0 0 0 1px #FFFFFF; }
-.price .counter__btn { color: #FFFFFF; }
-.price .counter__btn:hover { background: #FFFFFF; color: var(--blue); }
-.price .counter__btn:disabled { color: #FFFFFF; background: transparent; }
-.price .receipt-wrap { filter: drop-shadow(0 18px 28px rgba(0,0,0,.4)); }
-@media (max-width: 760px) { .price__text { border-bottom-color: rgba(255,255,255,.25); } }
 
 /* Зона зина на первом экране: мелки её обходят */
 .hero__zone { position: absolute; left: 4%; right: 4%; top: 12%; bottom: 10%; pointer-events: none; }
+
+/* Чистый белый фон без шума */
+.story::before, .can::before { display: none; }
+
+/* ============ Вырезки из скетчбука ============ */
+/* старые карандашные рисунки и мелки убраны */
+.scatter, .sk, .note__face { display: none !important; }
+.cell__n { color: var(--ink); -webkit-text-stroke: 0; filter: none; font-weight: 400; font-family: var(--type); letter-spacing: -.04em; }
+
+[data-cf] { position: relative; isolation: isolate; }
+.story__pin[data-cf] { position: sticky; }
+.cf-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cf { position: absolute; width: var(--w); max-width: none; height: auto; user-select: none;
+  translate: 0 var(--py, 0px); transform: rotate(var(--r)) scale(.6); opacity: 0;
+  transition: opacity .5s ease calc(var(--i) * 70ms), transform .7s cubic-bezier(.2,1.4,.4,1) calc(var(--i) * 70ms); }
+.cf-on .cf { opacity: 1; transform: rotate(var(--r)); }
+
+/* контент выше вырезок */
+.hero__text, .mbtn, .how__head > *:not(.cf-layer), .price__text > *:not(.cf-layer), .receipt-wrap,
+.contact__text > *:not(.cf-layer), .contact__paper, .big > *:not(.cf-layer) { position: relative; z-index: 1; }
+.scene, .story__k, .story__stack, .story__bar, .note { z-index: 1; }
+
+@media (max-width: 760px) {
+  .cf { width: calc(var(--w) * .55); }
+  .cf--d { display: none; }
+}
+
+/* ============ Шрифты: Courier New для заголовков, Inter для текста ============ */
+:root { --type: 'Courier New', 'Courier Prime', 'Nimbus Mono PS', FreeMono, monospace; --text: 'Inter', system-ui, sans-serif; }
+body { font-family: var(--text); }
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text, .title, .title--s,
+.sec__title, .cat__title, .logo { font-family: var(--type); font-weight: 400; word-spacing: normal; text-shadow: none; }
+.h2, .hero__title, .big__t, .title { letter-spacing: -0.03em; }
+.sheet__t, .note blockquote, .col__name { letter-spacing: -0.015em; }
+.logo { letter-spacing: -0.02em; }
+.mono, .counter__val { font-family: var(--text); letter-spacing: .04em; }
+/* PT Mono: размеры заголовков */
+.hero__title { font-size: clamp(30px, 2.8vw, 44px); line-height: 1.12; letter-spacing: -0.02em; }
+.h2 { font-size: clamp(26px, 2.9vw, 42px); line-height: 1.15; letter-spacing: -0.02em; }
+.big__t { font-size: clamp(40px, 5.6vw, 100px); letter-spacing: -0.03em; }
+.sheet__t { font-size: clamp(20px, 2.4vw, 32px); line-height: 1.25; }
+.col__name { font-size: 22px; }
+.note blockquote { font-size: 16px; line-height: 1.45; }
+.cell__n { font-size: clamp(64px, 7vw, 110px); }
+.form__done-t { font-size: 28px; }
+.logo { font-weight: 500; letter-spacing: -0.01em; }
+@media (max-width: 760px) { .hero__title { font-size: clamp(26px, 7.4vw, 34px); } .big__t { font-size: 11vw; } .sheet__t { font-size: 20px; } }
+
+/* PT Mono, одно начертание */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text { font-weight: 400; }
+.logo { font-weight: 400; }
+.title, .title--s, .sec__title, .cat__title { font-weight: 400; }
+
+/* PT Mono: моноширинный, пробелы чуть плотнее */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .note blockquote, .form__done-t, .title { word-spacing: -0.2em; }
+.logo { font-family: var(--type); font-weight: 400; letter-spacing: -0.05em; }
+.hero__title { font-size: clamp(34px, 3.4vw, 54px); line-height: 1.05; letter-spacing: -0.03em; }
+.h2 { font-size: clamp(30px, 3.4vw, 50px); line-height: 1.1; letter-spacing: -0.03em; }
+.big__t { font-size: clamp(54px, 8vw, 140px); letter-spacing: -0.04em; }
+.sheet__t { font-size: clamp(24px, 3vw, 40px); line-height: 1.15; }
+.col__name { font-size: 28px; }
+.note blockquote { font-size: 18px; line-height: 1.35; }
+@media (max-width: 760px) { .hero__title { font-size: clamp(28px, 8.4vw, 40px); } .big__t { font-size: 15vw; } .sheet__t { font-size: 22px; } }
+/* плотнее интерлиньяж заголовков */
+.hero__title { line-height: .92; }
+.h2 { line-height: .98; }
+.sheet__t { line-height: 1.05; }
+.big__t { line-height: .9; }
+
+/* Roboto Mono Light */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text, .title, .title--s, .sec__title, .cat__title { font-weight: 300; }
+.h2, .hero__title, .big__t, .title { letter-spacing: -0.04em; word-spacing: -0.15em; }
+.logo { font-weight: 500; letter-spacing: -0.06em; }
+/* Шаги: картинки поменьше */
+.cell__pic { width: 72%; aspect-ratio: 4 / 3; }
+.pic--fan.pic--small img { height: 70%; top: 15%; }
+.pic--shot img { left: 9%; top: 12%; width: 82%; }
+.pic--sheet img { left: 10%; top: 16%; width: 80%; }
+@media (max-width: 1000px) { .cell__pic { width: 100%; max-width: 420px; } }
+/* Портреты в отзывах возвращены */
+.note__face { display: block !important; }
+.note__face .sk { display: block !important; }
+
+/* цифры шагов справа */
+.cell__n { align-self: flex-end; text-align: right; }
+
+/* Courier New: одно обычное начертание */
+.h2, .hero__title, .big__t, .sheet__t, .col__name, .cell__n, .note blockquote, .form__done-t, .mini__text, .title, .title--s, .sec__title, .cat__title { font-weight: 400; text-shadow: 0 0 .5px rgba(20,20,19,.45); }
+.h2, .hero__title, .big__t, .title { letter-spacing: -0.03em; word-spacing: -0.25em; }
+.logo { font-weight: 700; letter-spacing: -0.04em; }
+
+/* Первый экран: видео настоящего зина вместо 3D */
+.hero__video { margin: 0; align-self: center; justify-self: center; width: min(92%, 760px); position: relative; z-index: 1; }
+.hero__video video { display: block; width: 100%; height: auto; aspect-ratio: 1122 / 900; object-fit: cover; background: #EDEAE4; }
+@media (max-width: 760px) { .hero__video { width: calc(100% - 32px); margin: 24px 16px 0; } }
+/* гифка с прозрачным фоном */
+.hero__video { width: min(78%, 560px); }
+.hero__video img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .hero__video { width: min(80%, 340px); margin: 16px auto 0; } }
+
+/* Шапка: логотип PT Sans, меню моноширинным, без линии снизу */
+.bar { border-bottom: 1px solid #141413; border-image: none; background: rgba(255,255,255,.94); }
+.bar .logo { font: 700 24px/1 'PT Sans', sans-serif; letter-spacing: -0.01em; text-shadow: none; }
+.bar__nav, .bar__cta { font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+.bar__nav { gap: 40px; }
+.bar__nav a::after { bottom: -6px; height: 1.5px; }
+.hero__video { width: min(86%, 640px); }
+
+/* ============ Анимации из скетчбука ============ */
+.hero__cta { display: flex; align-items: center; gap: 28px; }
+.flip { position: relative; display: inline-block; width: 92px; height: 92px; flex: none; vertical-align: middle; }
+.flip__f { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: rotate(var(--r)); }
+.flip__f.is-on { opacity: 1; }
+.flip--big { width: .9em; height: .9em; margin-left: .25em; vertical-align: -.05em; }
+
+.notes__field { overflow: visible; }
+.notes { overflow: hidden; }
+.wave { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.wave__el { position: absolute; left: 0; top: 0; height: auto; max-width: none; will-change: transform; }
+.note { z-index: 1; }
+
+@media (max-width: 760px) {
+  .hero__cta { gap: 16px; }
+  .flip { width: 64px; height: 64px; }
+  .wave__el { width: 40px !important; }
+}
+
+/* ============ По макету из Фигмы ============ */
+.hero__video { width: min(92%, 760px); }
+.flip { width: 48px; height: 56px; }
+.flip--big { width: .42em; height: .5em; margin-left: .3em; vertical-align: .05em; }
+.flip__f { transform: none; }
+.h2__el { display: inline-block; width: 75px; height: auto; margin-left: 24px; vertical-align: middle; }
+.pic--shot2 { display: grid; place-items: center; padding: 6%; }
+.pic--shot2 img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgba(40,36,30,.12), 0 8px 20px -10px rgba(40,36,30,.25); }
+.cell__pic { aspect-ratio: 292 / 160; }
+.notes { position: relative; }
+.notes .wave { z-index: 0; }
+.notes__head, .notes__field { position: relative; z-index: 1; }
+.wave__el { width: var(--w); }
+.cf { --w: 40px; }
+@media (max-width: 760px) {
+  .wave__el { width: calc(var(--w) * .45); }
+  .h2__el { width: 48px; margin-left: 12px; }
+}
+
+/* Цветные рамки шагов, растут по скролу */
+.grid3 .cell { position: relative; isolation: isolate; --p: 0; }
+.grid3 .cell > *:not(.cell__frame) { position: relative; z-index: 1; }
+.cell__frame { position: absolute; left: 50%; top: 50%; z-index: 0; pointer-events: none; box-sizing: border-box;
+  width: calc(36px + (100% - 36px) * var(--p)); height: calc(36px + (100% - 36px) * var(--p));
+  transform: translate(-50%, -50%); border: 18px solid var(--fc); }
+.grid3 .cell:nth-child(1) { --fc: #E2E2FC; }
+.grid3 .cell:nth-child(2) { --fc: #D7D721; }
+.grid3 .cell:nth-child(3) { --fc: #E35B71; }
+.grid3 .cell .cell__n { z-index: 2; }
+@media (max-width: 760px) { .cell__frame { border-width: 12px; } }
+
+/* Блок чека как квадрат из палитры: бежево-серый фон, лимонный квадрат внутри, чек белый */
+.price__receipt { position: relative; background: #BFB0AB; isolation: isolate; }
+.price__receipt::before { content: ""; position: absolute; z-index: 0; inset: 15% 18%; background: #FDED50; }
+.price__receipt > *:not(.cf-layer) { position: relative; z-index: 1; }
+@media (max-width: 760px) { .price__receipt::before { inset: 12% 10%; } }
+
+/* Левая половина «Связи» лаймовая */
+.contact__text { background: #D7D621; }
+.contact__text .lead, .contact__text .kicker span { color: rgba(20,20,19,.65); }
+
+/* Первый экран: лаймовая рамка и розовый прямоугольник, как в палитре */
+.hero { background: #D7D64D; }
+.hero__main { background: #D36473; margin: clamp(20px, 4vw, 64px) clamp(24px, 9vw, 160px); }
+.hero__title { color: #FFFFFF; text-shadow: none; }
+.hero__sub { color: rgba(255,255,255,.88); }
+.hero .btn { background: #1A3165; }
+.hero__down { color: #141413; }
+@media (max-width: 760px) { .hero__main { margin: 16px; } }
+
+/* Первый экран: лаймовая рамка, лавандовый прямоугольник */
+.hero__main { background: #E2E2FA; }
+.hero__title { color: var(--ink); }
+.hero__sub { color: var(--grey); }
+
+/* «Что можно»: цветные только колонки-корешки */
+.cols .col:nth-child(1) { --a: #FAD4E7; }
+.cols .col:nth-child(2) { --a: #E2E2FC; }
+.cols .col:nth-child(3) { --a: #E35B71; }
+.cols .col:nth-child(4) { --a: #D7D621; }
+.col__tab { background: var(--a); }
+.col__tab .col__name, .col sup { color: var(--ink); }
+
+/* Первый экран на телефоне: всё внутри лавандового прямоугольника, кнопка с анимацией под текстом */
+@media (max-width: 760px) {
+  .hero { height: auto; min-height: 0; padding-bottom: 0; }
+  .hero__main { margin: 12px; padding: 28px 22px 26px; gap: 0; }
+  .hero__text { padding: 0; }
+  .hero__title { font-size: clamp(30px, 9vw, 40px); }
+  .hero__sub { margin: 14px 0 0; font-size: 15px; }
+  .hero__cta { margin-top: 22px; gap: 14px; }
+  .hero__btn { display: inline-flex; flex: 1; justify-content: center; height: 52px; }
+  .hero__cta .flip { width: 52px; height: 52px; }
+  .mbtn { display: none !important; }
+  .hero__video { width: 100%; margin: 26px 0 0; }
+  .hero__down { display: none; }
+}
+
+/* Отзывы на телефоне: записки друг под другом, без сдвига от прокрутки */
+@media (max-width: 1000px) {
+  .notes__field { gap: 44px; margin: 0 20px 56px; padding-top: 28px; }
+  .note { transform: rotate(var(--r)) !important; width: min(340px, 92%); }
+  .note:nth-of-type(1) { align-self: flex-start; }
+  .note:nth-of-type(2) { align-self: flex-end; }
+  .note:nth-of-type(3) { align-self: center; }
+  .note .tp__in { padding: 24px 22px 22px; }
+  .note blockquote { font-size: 17px; }
+}
