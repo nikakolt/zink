@@ -460,8 +460,9 @@
         lastP = p;
         var n = sheets.length;
         sheets.forEach(function (sh, i) {
-          var t = Math.max(0, Math.min(1, p * (n + .4) - i));
-          if (reduce) t = p > i / n ? 1 : 0;
+          // первый лист лежит сразу, остальные прилетают по прокрутке
+          var t = i === 0 ? 1 : Math.max(0, Math.min(1, p * (n - 1 + .4) - (i - 1)));
+          if (reduce) t = i === 0 || p > i / n ? 1 : 0;
           sh.style.transform = 'translate(calc(-50% + var(--x)), calc(-50% + var(--y) + ' + ((1 - ease(t)) * 110).toFixed(2) + 'vh)) rotate(var(--r))';
         });
         bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
