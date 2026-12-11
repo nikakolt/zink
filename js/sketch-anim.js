@@ -1,7 +1,7 @@
 /* ZINK · рисунки из скетчбука: покадровая анимация и волна в отзывах */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var src = function (n) { return 'assets/cut/' + n + '.webp'; };
+  var src = function (n) { return 'assets/cut/' + n + '.webp?v=2'; };
   function onScreen(el, cb) {
     if (!('IntersectionObserver' in window)) return cb(true);
     new IntersectionObserver(function (e) { cb(e[0].isIntersecting); }).observe(el);

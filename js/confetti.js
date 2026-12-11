@@ -13,7 +13,7 @@
     host.dataset.cf.split(';').forEach(function (t, i) {
       var a = t.trim().split(/\s+/); if (a.length < 4) return;
       var img = new Image();
-      img.src = 'assets/cut/' + a[0] + '.webp';
+      img.src = 'assets/cut/' + a[0] + '.webp?v=2';
       img.alt = ''; img.decoding = 'async'; img.loading = hi < 2 ? 'eager' : 'lazy';
       img.className = 'cf' + (a[5] === 'd' ? ' cf--d' : '');
       img.style.left = a[1] + '%';
