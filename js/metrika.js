@@ -36,6 +36,12 @@
     if (b) window.zinkGoal('pdf_download');
   }, true);
 
+  // открыли чек-лист «Печать без полей» на странице печати
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d && d.matches && d.matches('details.bl') && d.open) window.zinkGoal('print_checklist');
+  }, true);
+
   if (page === 'editor.html') window.zinkGoal('open_editor');
   if (page === 'builder.html') window.zinkGoal('open_builder');
   if (page === 'print.html') window.zinkGoal('open_print');
