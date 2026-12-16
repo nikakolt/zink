@@ -129,14 +129,79 @@ textarea { font: 400 14px 'PT Mono', monospace; color: var(--ink); border: 1px s
 
 /* Планшет: панель уже */
 @media (max-width: 1100px) { .ed { grid-template-columns: 170px minmax(0, 1fr) 280px; } }
-/* Телефон: разворот сверху, развороты лентой, панель снизу */
+/* ===== Телефон: одна страница, лента страниц снизу, шторка действий ===== */
+.mnav, .mdock, .sheet__head, .m-only { display: none; }
 @media (max-width: 760px) {
-  .ed { display: flex; flex-direction: column; }
-  .ed__stage { order: 1; padding: 16px 12px; }
-  .ed__pages { order: 2; border-right: 0; border-bottom: 1px solid #E3E3DF; padding: 12px 16px; overflow: visible; }
-  .thumbs { flex-direction: row; overflow-x: auto; gap: 8px; scroll-snap-type: x mandatory; }
-  .thumb { flex: 0 0 150px; scroll-snap-align: start; }
-  .ed__panel { order: 3; border-left: 0; overflow: visible; }
+  .ed { display: block; }
+  .ed__pages { display: none; }
+  .ed__stage { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 12px 6px; overflow: visible; touch-action: pan-y; }
+  .fit { overflow: hidden; }
+  .spine { display: none; }
+  .mnav { display: flex; width: 100%; align-items: center; justify-content: space-between; }
+  .mnav button { width: 44px; height: 40px; border: 1px solid #D6D6D2; background: #FFFFFF; font: 400 22px/1 Inter, sans-serif; color: var(--ink); cursor: pointer; }
+  .mnav button:disabled { opacity: .3; }
+  .mnav span { font: 500 12px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .02em; }
+  body { padding-bottom: calc(var(--dockh, 190px) + env(safe-area-inset-bottom)); }
+  body.sheet-open { padding-bottom: 70dvh; }
+
+  /* нижняя панель: прогресс, страницы, инструменты */
+  .mdock { display: flex; flex-direction: column; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1px solid #E3E3DF; }
+  .mdock__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mdock__prog { flex: 1; display: flex; flex-direction: column; gap: 6px; font: 500 11px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .02em; }
+  .mdock__next { min-height: 40px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
+  .mstrip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .mstrip::-webkit-scrollbar { display: none; }
+  .mthumb { position: relative; flex: 0 0 36px; height: 50px; padding: 0; border: 1px solid #D6D6D2; background-color: #FFFFFF; background-size: 200% 100%; background-repeat: no-repeat; cursor: pointer; }
+  .mthumb[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .mthumb i { position: absolute; right: -4px; top: -4px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: #FFFFFF; border: 1px solid #D6D6D2; font: 500 10px/14px 'IBM Plex Mono', monospace; font-style: normal; color: #6B6B67; }
+  .mthumb i.ok { background: #1E6B2E; border-color: #1E6B2E; color: #FFFFFF; }
+  .mtools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .mtools button { min-height: 40px; border: 1px solid #D6D6D2; background: #FFFFFF; cursor: pointer; font: 500 11px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); padding: 0 4px; }
+
+  /* шторка: та же панель настроек, но выезжает снизу и показывает одно */
+  .ed__panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; max-height: 62dvh; overflow-y: auto; overscroll-behavior: contain; background: #FFFFFF; border-left: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 32px rgba(0,0,0,.18); transform: translateY(110%); transition: transform .22s ease; padding-bottom: env(safe-area-inset-bottom); }
+  .ed__panel.is-open { transform: none; }
+  .ed__panel > * { display: none !important; }
+  .ed__panel > .sheet__head { display: flex !important; position: sticky; top: 0; z-index: 2; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 20px; background: #FFFFFF; border-bottom: 1px solid #E3E3DF; }
+  .sheet__head span { font: 500 12px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .02em; }
+  .sheet__head button { min-height: 44px; padding: 0 16px; border: 0; background: var(--ink); color: #FFFFFF; font: 500 14px Inter, sans-serif; cursor: pointer; }
+  .ed__panel[data-show="sel"] > #selCard { display: flex !important; background: #FFFFFF; border-bottom: 0; }
+  .ed__panel[data-show="sel"] .selc__head { display: none; }
+  .ed__panel[data-show="bg"] > #accBg, .ed__panel[data-show="pen"] > #accPen, .ed__panel[data-show="add"] > #accAdd { display: block !important; border-bottom: 0; }
+  .ed__panel[data-show="page"] > .pbar { display: flex !important; position: static; border-bottom: 0; }
+  .ed__panel .acc > summary { display: none; }
+  .ed__panel .acc__body { padding: 16px 20px 20px; }
+  #pageTabs { display: none; }
+  .m-only { display: block; }
+  .ed__panel .btn, .seg__b, .tabs button { min-height: 44px !important; }
+  .ghost { min-height: 44px; }
+  .sw { width: 40px; height: 40px; }
+  .swatches { gap: 10px; }
+  textarea, input { font-size: 16px !important; }
+  .range { height: 32px; }
+
+  /* крупные ручки и кнопки внутри страницы: размер в экранных пикселях не зависит от масштаба */
+  .hdl { width: calc(16px * var(--inv, 1)); height: calc(16px * var(--inv, 1)); }
+  .hdl::after { content: ""; position: absolute; inset: calc(-12px * var(--inv, 1)); }
+  .hdl--nw, .hdl--sw, .hdl--w { left: calc(-8px * var(--inv, 1)); } .hdl--ne, .hdl--se, .hdl--e { right: calc(-8px * var(--inv, 1)); }
+  .hdl--nw, .hdl--ne { top: calc(-8px * var(--inv, 1)); } .hdl--sw, .hdl--se { bottom: calc(-8px * var(--inv, 1)); }
+  .hdl--w, .hdl--e { margin-top: calc(-8px * var(--inv, 1)); }
+  .badge { display: none; }
+  .zbar { transform: translateX(-50%) scale(var(--inv, 1)); transform-origin: 50% 100%; }
+  .zbar { display: none; }
+  .tgrip { font-size: calc(14px * var(--inv, 1)); padding: calc(8px * var(--inv, 1)) calc(14px * var(--inv, 1)); top: auto; transform: translateY(calc(-14px * var(--inv, 1))); }
+  .todo { outline-width: calc(2px * var(--inv, 1)); outline-offset: calc(-2px * var(--inv, 1)); }
+  .on, .on:hover { outline-width: calc(2px * var(--inv, 1)); }
+  .frame { border-width: calc(2px * var(--inv, 1)); }
+
+  .ed__panel[data-show="pen"] .acc__body { gap: 10px; padding: 12px 16px 14px; }
+  .ed__panel[data-show="pen"] .swatches { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; }
+  .ed__panel[data-show="pen"] .sw { flex: 0 0 36px; height: 36px; }
+  .ed__panel[data-show="pen"] #undo { min-height: 32px; }
+  /* карандаш на весь экран */
+  body.pen-mode { overflow: hidden; }
+  body.pen-mode .ed__stage { position: fixed; left: 0; right: 0; top: 0; bottom: var(--sheeth, 220px); z-index: 85; background: #F1F1EF; justify-content: center; padding: 12px; touch-action: none; }
+  body.pen-mode .mnav, body.pen-mode .mdock, body.pen-mode .topbar { visibility: hidden; }
 }
 </style>
 <script src="js/metrika.js?v=4"></script>
@@ -168,6 +233,7 @@ textarea { font: 400 14px 'PT Mono', monospace; color: var(--ink); border: 1px s
     </aside>
 
     <main class="ed__stage" id="stage" aria-label="Разворот">
+      <div class="mnav" id="mnav"><button type="button" id="mPrev" aria-label="Предыдущая страница">‹</button><span id="mLabel"></span><button type="button" id="mNext" aria-label="Следующая страница">›</button></div>
       <div class="fit" id="fit">
         <div class="spread" id="spread">
           <div id="layers"></div>
@@ -178,7 +244,8 @@ textarea { font: 400 14px 'PT Mono', monospace; color: var(--ink); border: 1px s
       </div>
     </main>
 
-    <aside class="ed__panel" aria-label="Настройки">
+    <aside class="ed__panel" id="panel" aria-label="Настройки">
+      <div class="sheet__head"><span id="sheetTitle"></span><button type="button" id="sheetClose">Готово</button></div>
       <!-- страница: какую правим и очистка от шаблона -->
       <div class="pbar">
         <div class="tabs" id="pageTabs" role="tablist" aria-label="Страница разворота"></div>
@@ -200,10 +267,13 @@ textarea { font: 400 14px 'PT Mono', monospace; color: var(--ink); border: 1px s
         </label>
         <label for="zoom" class="mono" style="display:flex;justify-content:space-between;margin-top:4px"><span>Масштаб</span><span id="zoomVal">100%</span></label>
         <input id="zoom" type="range" min="30" max="300" step="5" value="100" class="range">
+        <p class="hint m-only">Двигай фото пальцем, двумя пальцами меняй масштаб. Уголки рамки меняют её размер.</p>
         <button type="button" class="ghost" data-reset>вернуть как было</button>
         <span class="toast" id="saveWarn" hidden>Фото слишком тяжёлые для сохранения в браузере, правки пропадут после перезагрузки.</span>
       </div>
       <div class="grp" id="pText" hidden>
+        <label for="tTxt" class="mono m-only">Текст</label>
+        <textarea id="tTxt" rows="3" class="m-only"></textarea>
         <label for="tsize" class="mono" style="display:flex;justify-content:space-between"><span>Размер</span><span id="tsizeVal">100%</span></label>
         <input id="tsize" type="range" min="30" max="300" step="5" value="100" class="range">
         <span class="mono">Цвет текста</span>
@@ -267,14 +337,28 @@ textarea { font: 400 14px 'PT Mono', monospace; color: var(--ink); border: 1px s
             <button type="button" class="btn btn--outline" id="eraseBtn" aria-pressed="false" style="flex:1;min-height:40px;font-size:13px;padding:0 10px">Ластик</button>
           </div>
           <div class="swatches" role="radiogroup" aria-label="Цвет карандаша" id="inkSw"></div>
+          <div class="seg" id="penW" aria-label="Толщина линии"></div>
           <button type="button" class="ghost" id="undo">отменить</button>
         </div>
       </details>
     </aside>
   </div>
+  <div class="mdock" id="mdock">
+    <div class="mdock__row">
+      <div class="mdock__prog"><span id="mProg">Заполнено 0 из 0</span><div class="ed__bar" aria-hidden="true" style="margin:0"><div id="mBar" style="width:0"></div></div></div>
+      <button type="button" class="btn mdock__next" id="mNextTodo">Дальше →</button>
+    </div>
+    <div class="mstrip" id="mStrip" role="tablist" aria-label="Страницы зина"></div>
+    <div class="mtools">
+      <button type="button" data-sheet="add">+ Своё</button>
+      <button type="button" data-sheet="bg">Фон</button>
+      <button type="button" data-sheet="pen">Карандаш</button>
+      <button type="button" data-sheet="page">Страница</button>
+    </div>
+  </div>
 </div>
 <script src="js/tpl-loader.js"></script>
-<script src="js/zine.js"></script>
-<script src="js/editor.js"></script>
+<script src="js/zine.js?v=2"></script>
+<script src="js/editor.js?v=2"></script>
 </body>
 </html>

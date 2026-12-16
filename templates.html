@@ -53,6 +53,18 @@
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
   .lib__head .title { font-size: 32px; }
 }
+/* Телефон: шаблон в ряд, развороты листаются свайпом прямо в карточке */
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .card--blank { display: none; }
+  .card--own .card__thumb { aspect-ratio: auto; min-height: 120px; }
+  .card__strip { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; }
+  .card__strip::-webkit-scrollbar { display: none; }
+  .card__strip img { flex: 0 0 100%; width: 100%; aspect-ratio: 10 / 7; object-fit: cover; scroll-snap-align: center; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+  .card--live .card__thumb { position: relative; box-shadow: none; }
+  .card__count { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; background: rgba(255,255,255,.92); font: 500 11px 'IBM Plex Mono', monospace; pointer-events: none; }
+  .card__hint { font-size: 13px; color: var(--grey); }
+}
 </style>
 <script src="js/metrika.js?v=4"></script>
 </head>
@@ -93,6 +105,29 @@
 
   </main>
 </div>
+<script>
+// Телефон: все развороты шаблона в карточке, листаются свайпом
+(function () {
+  if (!window.matchMedia('(max-width: 760px)').matches) return;
+  var NAMES = ['обложка', 'стр. 2–3', 'стр. 4–5', 'стр. 6–7'];
+  Array.prototype.forEach.call(document.querySelectorAll('.card--live'), function (card) {
+    var th = card.querySelector('.card__thumb'), img = th.querySelector('img'); if (!img) return;
+    var base = img.getAttribute('src').replace(/spread-0\.webp.*$/, '');
+    var strip = document.createElement('div'); strip.className = 'card__strip';
+    for (var i = 0; i < 4; i++) {
+      var im = document.createElement('img'); im.src = base + 'spread-' + i + '.webp'; im.alt = NAMES[i]; im.loading = i ? 'lazy' : 'eager';
+      im.onerror = function () { this.remove(); };
+      strip.appendChild(im);
+    }
+    var cnt = document.createElement('span'); cnt.className = 'card__count'; cnt.textContent = '1 / 4';
+    th.innerHTML = ''; th.appendChild(strip); th.appendChild(cnt);
+    strip.addEventListener('scroll', function () {
+      var n = strip.children.length, i = Math.round(strip.scrollLeft / (strip.clientWidth + 12));
+      cnt.textContent = (i + 1) + ' / ' + n;
+    }, { passive: true });
+  });
+})();
+</script>
 
 </body>
 </html>
