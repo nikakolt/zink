@@ -94,7 +94,7 @@
   function pencilSvg(stroke) {
     return PENCIL.map(function (p) {
       var pts = p.amp ? jitter(stroke.pts, p.k, p.amp) : stroke.pts;
-      return '<path d="' + pathD(pts) + '" fill="none" stroke="' + stroke.c + '" stroke-width="' + p.w + '" stroke-opacity="' + p.o + '"' +
+      return '<path d="' + pathD(pts) + '" fill="none" stroke="' + stroke.c + '" stroke-width="' + p.w * (stroke.s || 1) + '" stroke-opacity="' + p.o + '"' +
         (p.dash ? ' stroke-dasharray="' + p.dash.join(' ') + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round"/>';
     }).join('');
   }
@@ -102,7 +102,7 @@
     PENCIL.forEach(function (p) {
       var pts = p.amp ? jitter(stroke.pts, p.k, p.amp) : stroke.pts;
       ctx.save();
-      ctx.globalAlpha = p.o; ctx.strokeStyle = stroke.c; ctx.lineWidth = p.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalAlpha = p.o; ctx.strokeStyle = stroke.c; ctx.lineWidth = p.w * (stroke.s || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.setLineDash(p.dash || []);
       ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
       for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
